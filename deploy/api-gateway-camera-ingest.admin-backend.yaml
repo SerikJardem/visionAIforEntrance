@@ -1,0 +1,166 @@
+swagger: "2.0"
+info:
+  title: hostai-camera-ingest
+  description: Публичный приём сырых JSON и XML с камер. Шлюз пересылает тело на HostAI API.
+  version: "1.0.0"
+schemes:
+  - https
+produces:
+  - application/json
+consumes:
+  - application/json
+  - application/xml
+  - text/xml
+  - text/plain
+x-google-backend:
+  address: http://35.244.54.180.sslip.io
+  path_translation: APPEND_PATH_TO_ADDRESS
+  deadline: 30.0
+parameters:
+  Did:
+    name: did
+    in: query
+    type: string
+    required: false
+  Cid:
+    name: cid
+    in: query
+    type: string
+    required: false
+  MsgType:
+    name: msgType
+    in: query
+    type: string
+    required: false
+  EventId:
+    name: id
+    in: query
+    type: string
+    required: false
+  UtcTime:
+    name: utcTime
+    in: query
+    type: string
+    required: false
+  LocalTime:
+    name: time
+    in: query
+    type: string
+    required: false
+  LabelType:
+    name: labelType
+    in: query
+    type: string
+    required: false
+  Token:
+    name: token
+    in: query
+    type: string
+    required: false
+  PicUrl:
+    name: picUrl
+    in: query
+    type: string
+    required: false
+  ThumbUrl:
+    name: thumbUrl
+    in: query
+    type: string
+    required: false
+paths:
+  /api/v1/camera-ingest:
+    get:
+      operationId: ingestCameraGet
+      summary: Принять событие камеры из query-параметров
+      parameters:
+        - $ref: "#/parameters/Did"
+        - $ref: "#/parameters/Cid"
+        - $ref: "#/parameters/MsgType"
+        - $ref: "#/parameters/EventId"
+        - $ref: "#/parameters/UtcTime"
+        - $ref: "#/parameters/LocalTime"
+        - $ref: "#/parameters/LabelType"
+        - $ref: "#/parameters/Token"
+        - $ref: "#/parameters/PicUrl"
+        - $ref: "#/parameters/ThumbUrl"
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Нет параметров
+    post:
+      operationId: ingestCamera
+      summary: Принять сырое событие камеры
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Пустое тело
+        "413":
+          description: Тело больше 1 МБ
+    put:
+      operationId: ingestCameraPut
+      summary: Принять сырое событие камеры методом PUT
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Пустое тело
+        "413":
+          description: Тело больше 1 МБ
+  /api/v1/camera-ingest/{source_hint}:
+    get:
+      operationId: ingestCameraWithHintGet
+      summary: Принять query-параметры и сохранить подсказку источника из пути
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+        - $ref: "#/parameters/Did"
+        - $ref: "#/parameters/Cid"
+        - $ref: "#/parameters/MsgType"
+        - $ref: "#/parameters/EventId"
+        - $ref: "#/parameters/UtcTime"
+        - $ref: "#/parameters/LocalTime"
+        - $ref: "#/parameters/LabelType"
+        - $ref: "#/parameters/Token"
+        - $ref: "#/parameters/PicUrl"
+        - $ref: "#/parameters/ThumbUrl"
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Нет параметров
+    post:
+      operationId: ingestCameraWithHint
+      summary: Принять событие и сохранить подсказку источника из пути
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+          description: Серийник или другой идентификатор камеры, пока без привязки к карточке
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Пустое тело
+        "413":
+          description: Тело больше 1 МБ
+    put:
+      operationId: ingestCameraWithHintPut
+      summary: Принять событие методом PUT и сохранить подсказку источника из пути
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+          description: Серийник или другой идентификатор камеры, пока без привязки к карточке
+      responses:
+        "202":
+          description: Событие записано
+        "400":
+          description: Пустое тело
+        "413":
+          description: Тело больше 1 МБ

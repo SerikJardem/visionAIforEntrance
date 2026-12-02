@@ -1,0 +1,34 @@
+defaultService: https://www.googleapis.com/compute/v1/projects/hostai-505414/global/backendBuckets/hostai-landing-be
+fingerprint: 90CEBlQ-aME=
+hostRules:
+- hosts:
+  - '*'
+  pathMatcher: hostai-paths
+name: hostai-landing-map
+pathMatchers:
+- defaultService: https://www.googleapis.com/compute/v1/projects/hostai-505414/global/backendBuckets/hostai-landing-be
+  name: hostai-paths
+  pathRules:
+  - paths:
+    - /login
+    - /login/
+    - /analytics
+    - /analytics/
+    - /analytics/*
+    service: https://www.googleapis.com/compute/v1/projects/hostai-505414/global/backendServices/hostai-visitor-admin-ext
+  - paths:
+    - /demoanalytics
+    - /demoanalytics/
+    - /demoanalytics/*
+    service: https://www.googleapis.com/compute/v1/projects/hostai-505414/global/backendServices/hostai-visitor-analytics-be
+  - paths:
+    - /admin
+    - /admin/
+    - /admin/*
+    - /ops
+    - /ops/
+    - /ops/*
+    - /v1
+    - /v1/
+    - /v1/*
+    service: https://www.googleapis.com/compute/v1/projects/hostai-505414/global/backendServices/sj-test-vision-ext

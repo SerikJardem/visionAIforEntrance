@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HostAI Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef1f4;
+      --bg-accent: linear-gradient(160deg, #e8eef3 0%, #f4f1ec 48%, #e7ece8 100%);
+      --card: #ffffff;
+      --ink: #15202b;
+      --muted: #5c6b7a;
+      --line: #d5dde5;
+      --accent: #0b6e4f;
+      --accent-soft: #d7efe6;
+      --warn: #9a6700;
+      --danger: #b42318;
+      --danger-soft: #fde8e6;
+      --ok: #0b6e4f;
+      --font: "IBM Plex Sans", "Avenir Next", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --shadow: 0 10px 30px rgba(21, 32, 43, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg-accent);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(238, 241, 244, 0.92);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 340px) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    header.top h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    header.top .sub { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    label { display: block; margin: 0 0 4px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    select, input, button, textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    select, input { width: 100%; }
+    #identity-q { appearance: textfield; }
+    #identity-q::-webkit-search-decoration,
+    #identity-q::-webkit-search-cancel-button,
+    #identity-q::-webkit-search-results-button { display: none; }
+    button {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      width: auto;
+    }
+    button:hover { filter: brightness(1.05); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    button.secondary { background: #edf1f5; color: var(--ink); }
+    button.secondary.active { background: var(--ink); color: #fff; }
+    button.danger { background: var(--danger); }
+    button.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    main { max-width: 1280px; margin: 0 auto; padding: 18px 20px 48px; }
+    .banner {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--ok);
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.error { background: var(--danger-soft); color: var(--danger); }
+    .sheet-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      header.top { grid-template-columns: 1fr; }
+      .sheet-strip { grid-template-columns: 1fr 1fr; }
+    }
+    .sheet-pill {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .sheet-pill .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sheet-pill .v { margin-top: 4px; font-weight: 600; word-break: break-word; }
+    .layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.35fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .card .hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .frame-box {
+      background: #101820;
+      border-radius: 12px;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #0b1218;
+    }
+    .frame-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+    .frame-empty { color: #9db0c0; padding: 24px; text-align: center; font-size: 13px; }
+    .meta-line { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-actions button { margin: 0; }
+    table { width: 100%; border-collapse: collapse; }
+    .table-scroll { overflow-x: auto; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; }
+    #vision-card th, #vision-card td { white-space: nowrap; }
+    #vision-card td.wrap, #vision-card th.wrap { white-space: normal; min-width: 160px; }
+    .capture-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .dubli-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    /* Venue debug: Staff and the duplicate queue sit side by side. The staff
+       card takes the height of the queue next to it and scrolls inside. */
+    .venue-cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+    .venue-cols .card { margin-bottom: 0; }
+    /* In the narrower cards the hint wraps; the count and buttons stay on the title's line. */
+    .venue-cols .dubli-head { flex-wrap: nowrap; }
+    .venue-cols .dubli-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+    .venue-cols .dubli-head > .row-actions { flex: none; align-items: center; justify-content: flex-end; }
+    .venue-cols .score { white-space: nowrap; flex: none; }
+    .staff-col { position: relative; min-height: 420px; }
+    .staff-card { position: absolute; inset: 0; display: flex; flex-direction: column; }
+    #staff-body { flex: 1; min-height: 0; overflow-y: auto; }
+    #staff-body th { position: sticky; top: 0; z-index: 1; }
+    #staff-body td { padding: 8px; vertical-align: middle; }
+    @media (max-width: 1000px) {
+      .venue-cols { grid-template-columns: 1fr; }
+      .staff-col { position: static; min-height: 0; }
+      .staff-card { position: static; display: block; }
+      #staff-body { overflow: visible; }
+      .venue-cols .dubli-head { flex-wrap: wrap; }
+      .venue-cols .dubli-head > .row-actions { flex: 0 1 auto; justify-content: flex-start; }
+    }
+    .person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .person > div { min-width: 0; word-break: break-word; }
+    .avatar {
+      width: 40px; height: 40px; flex: none; border-radius: 8px;
+      object-fit: cover; background: #101820; display: block;
+    }
+    /* Any photo opens larger in a popup. */
+    .zoomable { cursor: zoom-in; }
+    .zoomable:hover { filter: brightness(1.08); }
+    .zoomable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    dialog.photo-pop {
+      border: 0; padding: 0; border-radius: 16px; background: var(--card); color: var(--ink);
+      width: min(92vw, 504px); max-height: 94vh; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    }
+    dialog.photo-pop::backdrop { background: rgba(15, 23, 32, 0.62); }
+    .photo-pop-inner { padding: 12px; }
+    .photo-pop-inner img {
+      display: block; width: 100%; max-height: 70vh; object-fit: contain;
+      border-radius: 10px; background: #101820;
+    }
+    .photo-pop-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-top: 10px;
+    }
+    .photo-pop-foot .caption { font-size: 13px; font-weight: 600; min-width: 0; word-break: break-word; }
+    .pair {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 0;
+      background: #fbfcfd;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .pair-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .score {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .faces {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .face-card {
+      min-width: 0;
+    }
+    .face-card .face-side {
+      margin: 0 0 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .face-card .who {
+      margin: 6px 0 0;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .face-card .meta {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .face-card .frame-box {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      border-radius: 8px;
+      background: #0f1720;
+    }
+    .face-card .frame-box img {
+      object-fit: cover;
+      object-position: center top;
+    }
+    .face-card .frame-empty {
+      padding: 12px;
+      font-size: 11px;
+    }
+    .role-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: #edf1f5;
+      color: var(--muted);
+    }
+    .role-pill.employee {
+      background: #e7f0ff;
+      color: #1d4f91;
+    }
+    .pair-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pair-actions button {
+      flex: 1 1 auto;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .feed-wrap { overflow-x: auto; }
+    table.feed {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.feed th {
+      background: #f3f5f7;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.feed td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .feed-thumb {
+      width: 88px;
+      height: 88px;
+      border-radius: 10px;
+      background: #101820;
+      border: 1px solid #0b1218;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feed-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+    .feed-file {
+      margin-top: 6px;
+      max-width: 140px;
+      word-break: break-all;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff3cd;
+      color: #7a5b00;
+    }
+    .badge.ok { background: #d7efe6; color: #0b6e4f; }
+    .badge.new { background: #e7f0ff; color: #1d4f91; }
+    .badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .stages {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .stages span { color: var(--muted); }
+    .details { max-width: 280px; font-size: 12px; color: var(--ink); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 700px) {
+      .form-grid, .capture-form { grid-template-columns: 1fr; }
+    }
+    .id-search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .etalon-grid, .neighbor-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .etalon-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .neighbor-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+    .etalon-card, .neighbor-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fbfcfd;
+    }
+    .neighbor-card .row-actions {
+      margin-top: 8px;
+    }
+    .neighbor-card .row-actions button {
+      flex: 1 1 auto;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+    .etalon-card .frame-box,
+    .neighbor-card .frame-box {
+      aspect-ratio: 1 / 1;
+      background: #0f1720;
+    }
+    .etalon-card .meta,
+    .neighbor-card .meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .lookup-subject {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: start;
+    }
+    @media (max-width: 700px) {
+      .lookup-subject { grid-template-columns: 1fr; }
+      .id-search-row { grid-template-columns: 1fr; }
+    }
+    .lookup-subject .who { font-weight: 600; margin: 0 0 4px; }
+    .section-label {
+      margin: 14px 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+  
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-links .who { color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .nav-links a {
+      color: var(--ink); text-decoration: none; font-weight: 600; font-size: 13px;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    }
+    .nav-links a.active { background: var(--accent-soft); border-color: #b7ddd0; color: var(--accent); }
+    .nav-links select {
+      width: auto; max-width: 280px; padding: 8px 12px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .nav-links select.active { background: var(--accent-soft); border-color: #b7ddd0; color: var(--accent); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #edf1f5; color: var(--muted);
+    }
+    .pill.retail { background: #e7f0ff; color: #1d4f91; }
+    .pill.horeca { background: #fff3cd; color: #7a5b00; }
+    .venue-table td .open { font-weight: 600; }
+    .compact-meta { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .who-line { font-weight: 600; }
+    .role-emp { color: #1d4f91; }
+    .role-vis { color: var(--muted); }
+    header.top.ops-admin { grid-template-columns: 1fr auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+  
+    .tenant-row { border: 1px solid var(--line); border-radius: 14px; background: #fff; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
+    .tenant-summary {
+      display: grid; grid-template-columns: auto 1.4fr 0.7fr 1.2fr auto; gap: 10px;
+      align-items: center; padding: 12px 14px; cursor: pointer; width: 100%;
+      border: 0; background: #fff; text-align: left; font: inherit; color: inherit;
+    }
+    .tenant-summary:hover { background: #f7f9fb; }
+    .tenant-summary .chev { font-family: var(--mono); color: var(--muted); width: 18px; }
+    .tenant-details { display: none; border-top: 1px solid var(--line); padding: 14px; background: #fbfcfd; }
+    .tenant-row.open .tenant-details { display: block; }
+    .tenant-row.open .chev::before { content: "▾"; }
+    .tenant-row:not(.open) .chev::before { content: "▸"; }
+    .create-venue-row { margin: 0; box-shadow: none; }
+    .create-venue-summary {
+      grid-template-columns: auto 1fr auto;
+    }
+    .create-venue-summary .create-hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .create-venue-summary .create-cta {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) {
+      .tenant-summary { grid-template-columns: auto 1fr; }
+      .create-venue-summary { grid-template-columns: auto 1fr; }
+      .create-venue-summary .create-cta { display: none; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    .sheet-upload { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sheet-upload input[type=file] { max-width: 280px; }
+    .kv { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .kv strong { color: var(--ink); font-weight: 600; }
+    .flow-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 6px 14px; margin: 0 0 10px; }
+    .flow-head h2 { margin: 0; margin-right: auto; }
+    .flow-head .score {
+      margin: 0; padding: 0; background: none; border-radius: 0;
+      color: var(--muted); font-family: var(--font); font-size: 13px; font-weight: 500;
+      text-align: right;
+    }
+    .flow-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+    .flow-chip {
+      border: 1px solid var(--line); background: #fbfcfd; border-radius: 10px;
+      padding: 6px 10px 7px; text-align: left; cursor: pointer; min-width: 112px;
+      font: inherit; color: var(--ink); font-weight: 500;
+    }
+    .flow-chip:hover { filter: none; border-color: var(--accent); }
+    .flow-chip .k {
+      display: block; color: var(--muted); font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .flow-chip strong { font-family: var(--mono); font-size: 16px; font-weight: 500; }
+    .flow-chip .p { color: var(--muted); font-size: 11px; margin-left: 6px; }
+    .flow-chip .note { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 400; }
+    .flow-chip.is-on { border-color: var(--accent); background: var(--accent-soft); }
+    .flow-balance { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .flow-balance.warn { color: var(--danger); }
+    .flow-readout {
+      position: sticky; top: 64px; z-index: 4;
+      margin: 0 0 8px; padding: 8px 12px;
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 14px; line-height: 1.35;
+      box-shadow: 0 6px 16px rgba(21, 32, 43, 0.05);
+    }
+    .flow-readout strong { font-family: var(--mono); font-weight: 500; }
+    .flow-cols {
+      position: sticky; top: 112px; z-index: 3;
+      display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 44px;
+      padding: 4px 4px 6px; background: var(--card);
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .flow-wrap { overflow-x: auto; }
+    .flow-sankey { width: 100%; min-width: 720px; height: auto; display: block; }
+    .flow-sankey .link { fill-opacity: 0.42; cursor: pointer; }
+    .flow-sankey .node { cursor: pointer; }
+    .flow-sankey .node-label { font-size: 12px; fill: var(--ink); font-family: var(--font); }
+    .flow-sankey .node-count { font-size: 12px; fill: var(--ink); font-family: var(--mono); font-weight: 500; }
+    .flow-sankey .node-pct { font-size: 11px; fill: var(--muted); font-family: var(--font); }
+    .flow-sankey .hot-count {
+      font-size: 12px; font-family: var(--mono); font-weight: 500; fill: var(--ink);
+      stroke: #fff; stroke-width: 4px; paint-order: stroke; pointer-events: none;
+    }
+    .flow-sankey.is-dim .link { fill-opacity: 0.22; }
+    .flow-sankey.is-dim .node rect { opacity: 0.72; }
+    .flow-sankey.is-dim .link.is-hot { fill-opacity: 0.72; }
+    .flow-sankey.is-dim .node.is-hot rect { opacity: 1; }
+    .flow-sankey .node:focus { outline: none; }
+    .flow-sankey .node:focus rect,
+    .flow-sankey .link:focus { stroke: var(--ink); stroke-width: 1.5; }
+    .flow-empty { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    .flow-legend {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end;
+      margin-top: 10px; font-size: 11px; color: var(--muted); text-align: right;
+    }
+    .flow-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .flow-legend i {
+      width: 10px; height: 10px; border-radius: 2px; display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <header class="top ops-admin" id="top-bar">
+    <div>
+      <h1 id="page-title">HostAI Admin</h1>
+      <p class="sub" id="page-sub">Sheet = tenant SoT · admin provisions · venue debug is read-only</p>
+    </div>
+    <div class="nav-links" id="nav-links"></div>
+  </header>
+  <main>
+    <p id="banner" class="banner"></p>
+
+    <section class="view" id="view-admin">
+      <section class="card">
+        <div class="dubli-head">
+          <div>
+            <h2>Tenant admin</h2>
+            <p class="hint">Admin is the write path. Saving creates/updates Firestore and <strong>pushes the owner ledger into Google Sheet</strong> (not the other way around).</p>
+          </div>
+          <div class="row-actions">
+            <a class="muted" href="https://docs.google.com/spreadsheets/d/1RYXdVHz4glg8ks5ExFD0mtxDRyFvbyYWHJlUhsq4WDk/edit" target="_blank" rel="noopener">Open Sheet</a>
+          </div>
+        </div>
+        <div class="tenant-row create-venue-row" id="create-venue-row">
+          <button type="button" class="tenant-summary create-venue-summary" data-toggle-create aria-expanded="false" aria-controls="tenant-create-form">
+            <span class="chev" aria-hidden="true"></span>
+            <span>
+              <strong>Add new venue</strong>
+              <div class="create-hint">Open to enter venue id, owner login, and ledger fields</div>
+            </span>
+            <span class="create-cta">+ Expand</span>
+          </button>
+          <div class="tenant-details">
+            <form id="tenant-create-form" class="form-grid">
+              <div><label>Venue id</label><input name="venue_id" required placeholder="hookahplace-estet-2" /></div>
+              <div><label>Venue name</label><input name="venue_name" required placeholder="Hookah Place Estet" /></div>
+              <div>
+                <label>Product line</label>
+                <select name="product_line">
+                  <option value="retail">retail</option>
+                  <option value="horeca">horeca</option>
+                </select>
+              </div>
+              <div><label>Owner email (login)</label><input name="email" type="email" required placeholder="estet@hostai.kz" /></div>
+              <div><label>Owner password</label><input name="password" type="text" required placeholder="login password" autocomplete="off" /></div>
+              <div><label>Owner name</label><input name="owner_name" placeholder="Estet Owner" /></div>
+              <div><label>City</label><input name="city" /></div>
+              <div><label>Address</label><input name="address" /></div>
+              <div><label>Telegram @bot (ledger)</label><input name="telegram_bot" placeholder="@venue_bot" /></div>
+              <div><label>Telegram chat id (ledger)</label><input name="telegram_chat_id" placeholder="-100…" /></div>
+              <div><label>Bot token (retail runtime only)</label><input name="telegram_bot_token" type="password" autocomplete="off" placeholder="blank for HoReCa" /></div>
+              <div><label>Notes</label><input name="notes" /></div>
+              <div style="grid-column:1/-1" class="row-actions">
+                <button type="submit">Save venue → Firestore + Sheet</button>
+                <button type="button" class="secondary" id="btn-create-cancel">Cancel</button>
+                <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)">
+                  <input type="checkbox" name="launch_webhook" value="1" /> Launch retail webhook
+                </label>
+              </div>
+            </form>
+          </div>
+        </div>
+        <p class="hint" id="sheet-status" style="margin-top:10px">—</p>
+      </section>
+
+      <section class="card">
+        <h2>Venues</h2>
+        <p class="hint">Expand a venue to edit ledger fields (saved back to Sheet), cameras, and retail Telegram runtime.</p>
+        <div id="tenants-accordion"></div>
+      </section>
+
+      <section class="card">
+        <h2>Unmapped devices</h2>
+        <p class="hint">Expand a venue above, then Attach — or Use to copy device id into that venue’s camera form.</p>
+        <table>
+          <thead><tr><th>Device</th><th>Seen</th><th></th></tr></thead>
+          <tbody id="admin-pending-body"></tbody>
+        </table>
+      </section>
+
+      <section class="card" id="flow-card">
+        <div class="flow-head">
+          <h2>Event flow</h2>
+          <p class="score" id="flow-day">—</p>
+        </div>
+        <div class="flow-chips" id="flow-chips"></div>
+        <p class="flow-balance" id="flow-balance" hidden></p>
+        <div class="flow-readout" id="flow-readout" aria-live="polite" data-rest="Select a venue, ribbon, or outcome. The count stays here while you move.">Select a venue, ribbon, or outcome. The count stays here while you move.</div>
+        <div class="flow-cols" aria-hidden="true">
+          <span>1 · Venues</span>
+          <span>2 · Endpoint hits</span>
+          <span>3 · Telegram</span>
+          <span>4 · Card</span>
+        </div>
+        <div class="flow-wrap">
+          <svg class="flow-sankey" id="flow-sankey" viewBox="0 0 960 160" role="group" aria-label="Event flow Sankey"></svg>
+        </div>
+        <p class="flow-empty" id="flow-empty" hidden>No images in this count day yet. A count day runs 06:00–06:00 Asia/Almaty.</p>
+        <div class="flow-legend">
+          <span><i style="background:#0b6e4f"></i>Venues</span>
+          <span><i style="background:#1d4f91"></i>Endpoints</span>
+          <span><i style="background:#2f6f4e"></i>Telegram-ready</span>
+          <span><i style="background:#b42318"></i>Rejected</span>
+          <span><i style="background:#1a6b8a"></i>Visitors</span>
+          <span><i style="background:#0b6e4f"></i>Employees</span>
+          <span><i style="background:#9a6700"></i>90s cooldown</span>
+          <span><i style="background:#8a97a3"></i>Ready, no card</span>
+        </div>
+      </section>
+
+      <section class="card" id="vision-card">
+        <h2>Vision</h2>
+        <p class="hint">Limits Vision already uses, one row per venue, so the lines can be compared. A face past the angle, sharpness, detector or face-size line is not stored. A face under Match becomes a new person. New guest and Extra photo say whether those checks run when a profile is created or when another photo is saved. A venue with no line of its own uses the shared limits. Landmark checks are the same for every venue and are not listed.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Venue</th><th>Match</th><th>Yaw</th><th>Pitch</th><th>Roll</th>
+              <th>Sharpness</th><th>Detector</th><th>Face px</th><th>New guest</th><th>Extra photo</th>
+            </tr></thead>
+            <tbody id="vision-settings-body"></tbody>
+          </table>
+        </div>
+        <h2 style="margin-top:18px">Cameras</h2>
+        <p class="hint">Facts recorded for later Vision work. Recognition does not read them yet. Fill them on the venue card. Frame is the picture size in pixels. Shutter is the exposure, for example 1/100. Picture is which file the camera posts. Light records daylight, infrared, or a mix, because infrared changes the face vector. An empty cell has not been provisioned.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Venue</th><th>View</th><th>Frame</th><th>Shutter</th><th>Picture</th><th>Light</th><th class="wrap">Note</th>
+            </tr></thead>
+            <tbody id="vision-cameras-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-venue">
+      <p class="compact-meta" id="venue-meta">—</p>
+      <section class="card">
+        <div class="dubli-head">
+          <div>
+            <h2>Identity lookup</h2>
+            <p class="hint">Search · etalons · merge / delete. Provisioning stays on Admin.</p>
+          </div>
+        </div>
+        <form id="identity-lookup-form" class="id-search-row" autocomplete="off">
+          <div>
+            <label for="identity-q">User id / short key</label>
+            <!-- readonly until focus: this is a lookup, not a sign-in, so the browser must not offer saved hostai.kz accounts. -->
+            <input id="identity-q" name="identity_lookup" type="search" inputmode="text" placeholder="2ee9de4b or full UUID" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly />
+          </div>
+          <div style="align-self:end"><button type="submit">Search</button></div>
+        </form>
+        <div id="identity-lookup-body" class="muted">Enter an id for this venue.</div>
+      </section>
+      <div class="venue-cols">
+      <div class="staff-col">
+      <section class="card staff-card">
+        <div class="dubli-head">
+          <div>
+            <h2>Staff</h2>
+            <p class="hint">Linked faces only (role=employee or HostAI face link) — not the full Sheet roster. Name via Identity / Telegram «Сотрудник».</p>
+          </div>
+          <div class="score" id="staff-count" hidden></div>
+        </div>
+        <div id="staff-body" class="muted">—</div>
+      </section>
+      </div>
+      <section class="card">
+        <div class="dubli-head">
+          <div>
+            <h2>Дубли · review queue</h2>
+            <p class="hint" id="dubli-hint">Same queue as Telegram «Дубли» · review from sim ≥0.39 · sort by similarity.</p>
+          </div>
+          <div class="row-actions">
+            <div class="score" id="dubli-count">0 pending</div>
+            <button type="button" class="secondary" id="btn-sort-high" title="Show highest similarity first">Highest sim</button>
+            <button type="button" class="secondary" id="btn-sort-low" title="Show lowest similarity first">Lowest sim</button>
+          </div>
+        </div>
+        <div id="pairs-body"></div>
+        <div class="pager">
+          <button type="button" class="secondary" id="btn-prev">← Prev</button>
+          <span class="muted mono" id="pager-label">—</span>
+          <button type="button" class="secondary" id="btn-next">Next →</button>
+        </div>
+      </section>
+      </div>
+      <section class="card">
+        <div class="dubli-head">
+          <div>
+            <h2>Последние кадры</h2>
+            <p class="hint">Role + name when known.</p>
+          </div>
+        </div>
+        <div class="feed-wrap">
+          <table class="feed">
+            <thead>
+              <tr><th>Когда</th><th>Кто</th><th>Камера</th><th>Кадр</th><th>Статус</th><th>Этапы</th><th>Подробности</th></tr>
+            </thead>
+            <tbody id="feed-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="photo-pop" class="photo-pop" aria-label="Photo">
+    <div class="photo-pop-inner">
+      <img id="photo-pop-img" alt="" />
+      <div class="photo-pop-foot">
+        <div class="caption" id="photo-pop-caption"></div>
+        <div class="row-actions">
+          <button type="button" class="secondary" id="photo-pop-open" hidden>Open in Identity lookup</button>
+          <button type="button" class="ghost" id="photo-pop-close">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script>
+
+const BATCH = 8;
+const banner = document.getElementById("banner");
+let venues = [];
+let sheetRows = [];
+let sheetByVenue = {};
+let camerasByVenue = {};
+let coreWebUrl = "";
+let pairOffset = 0;
+let pairTotal = 0;
+let pairSort = localStorage.getItem("hostai_admin_pair_sort") || "score_desc";
+let route = parseRoute();
+let openVenueId = localStorage.getItem("hostai_admin_open") || "";
+// The page keeps itself current (see the timer at the end). To do that without
+// flicker it remembers what each part shows and redraws a part only when its data changed.
+const shown = {};
+let loadSeq = 0;
+function changed(key, data) {
+  const sig = JSON.stringify(data);
+  if (shown[key] === sig) return false;
+  shown[key] = sig;
+  return true;
+}
+
+function parseRoute() { return parseRouteFrom(location.pathname); }
+function parseRouteFrom(pathname) {
+  const parts = String(pathname || "").replace(/\/+$/, "").split("/").filter(Boolean);
+  if (parts[0] === "admin" && parts[1] === "venue" && parts[2]) {
+    return { view: "venue", venueId: decodeURIComponent(parts[2]) };
+  }
+  return { view: "admin", venueId: "" };
+}
+function flash(text, isError) {
+  banner.textContent = text;
+  banner.className = "banner show" + (isError ? " error" : "");
+}
+function esc(v) {
+  return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtWhen(ts) {
+  if (!ts) return "—";
+  try { return new Date(Number(ts) * 1000).toLocaleString(); } catch { return String(ts); }
+}
+// Attributes for a photo that opens larger in the popup when clicked.
+// With `uid`, the popup also offers to open that person in Identity lookup.
+function zoom(caption, uid, cls) {
+  return ` class="${cls ? cls + " " : ""}zoomable" tabindex="0" role="button" title="Click to enlarge"`
+    + ` data-caption="${esc(caption)}"${uid ? ` data-uid="${esc(uid)}"` : ""}`;
+}
+const photoPop = document.getElementById("photo-pop");
+function openPhoto(img) {
+  document.getElementById("photo-pop-img").src = img.currentSrc || img.src;
+  document.getElementById("photo-pop-caption").textContent = img.dataset.caption || "";
+  const open = document.getElementById("photo-pop-open");
+  open.hidden = !img.dataset.uid;
+  open.dataset.uid = img.dataset.uid || "";
+  // A small face crop opens at a moderate size; a full camera frame gets more room.
+  const wide = Math.min(Math.max(img.naturalWidth || 0, 480), 960);
+  photoPop.style.width = `min(92vw, ${wide + 24}px)`;
+  if (!photoPop.open) photoPop.showModal();
+}
+function openIdentity(q) {
+  document.getElementById("identity-q").value = q;
+  document.getElementById("identity-lookup-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  runIdentityLookup().catch((err) => flash(err.message || String(err), true));
+}
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { ...(opts.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(opts.headers || {}) },
+    ...opts,
+  });
+  if (res.status === 401) {
+    // Sign-in expired or missing: back to the login page, then return here.
+    location.href = "/admin/login?next=" + encodeURIComponent(location.pathname);
+    throw new Error("Sign-in required");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || data.error || res.statusText);
+  return data;
+}
+let adminEmail = "";
+function actorName(suffix) {
+  return (adminEmail ? `admin:${adminEmail}` : "admin") + (suffix ? `:${suffix}` : "");
+}
+function productLine(venueId, venueObj) {
+  const raw = String((venueObj && venueObj.product_line) || "").toLowerCase();
+  if (raw === "horeca" || raw === "retail") return raw;
+  if (["hookahplace-estet-2","ng-7hills","shishka-markova"].includes(String(venueId||""))) return "horeca";
+  return "retail";
+}
+function currentVenue() { return route.view === "venue" ? route.venueId : openVenueId; }
+function renderNav() {
+  const here = route.view === "venue" ? route.venueId : "";
+  const list = [...venues].sort((a, b) => String(a.name || a.venue_id).localeCompare(String(b.name || b.venue_id)));
+  if (here && !list.some((v) => v.venue_id === here)) list.unshift({ venue_id: here, name: here });
+  // Redraw only on a real change: a redraw would close the list while someone is choosing from it.
+  if (changed("nav", [route, list.map((v) => [v.venue_id, v.name]), adminEmail])) {
+    const options = list.map((v) => {
+      const label = v.name && v.name !== v.venue_id ? `${v.name} · ${v.venue_id}` : v.venue_id;
+      return `<option value="${esc(v.venue_id)}" ${v.venue_id === here ? "selected" : ""}>${esc(label)}</option>`;
+    }).join("");
+    document.getElementById("nav-links").innerHTML =
+      `<a href="/admin" data-route class="${route.view === "admin" ? "active" : ""}">Venues</a>`
+      + `<select id="venue-switch" aria-label="Venue to debug" class="${here ? "active" : ""}">`
+      + (here ? "" : `<option value="" selected>Venue debug…</option>`) + options + `</select>`
+      + (adminEmail ? `<span class="who">${esc(adminEmail)}</span>` : "")
+      + `<a href="/admin/logout">Sign out</a>`;
+  }
+  document.getElementById("page-title").textContent = route.view === "admin" ? "HostAI Admin" : "HostAI Admin · Venue debug";
+  document.getElementById("page-sub").textContent = route.view === "admin"
+    ? "Google Sheet SoT · collapsed cameras / Telegram per venue"
+    : `/admin/venue/${route.venueId}`;
+  document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
+  document.getElementById(`view-${route.view}`).classList.add("active");
+}
+// Move between the venue list and a venue's debug page without loading the page again.
+function go(next) {
+  const path = next.view === "venue" ? `/admin/venue/${encodeURIComponent(next.venueId)}` : "/admin";
+  if (path !== location.pathname) history.pushState({}, "", path);
+  showRoute();
+}
+function showRoute() {
+  route = parseRoute();
+  pairOffset = 0;
+  banner.className = "banner";
+  if (photoPop.open) photoPop.close();
+  if (route.view === "venue") {
+    for (const key of ["pairs", "staff", "feed"]) delete shown[key];
+    document.getElementById("venue-meta").textContent = "Loading…";
+    document.getElementById("identity-q").value = "";
+    const lookup = document.getElementById("identity-lookup-body");
+    lookup.className = "muted"; lookup.textContent = "Enter an id for this venue.";
+    const staff = document.getElementById("staff-body");
+    staff.className = "muted"; staff.textContent = "Loading…";
+    document.getElementById("pairs-body").innerHTML = `<p class="muted">Loading…</p>`;
+    document.getElementById("dubli-count").textContent = "…";
+    document.getElementById("pager-label").textContent = "—";
+    document.getElementById("feed-body").innerHTML = `<tr><td colspan="7" class="muted">Loading…</td></tr>`;
+  }
+  renderNav();
+  window.scrollTo(0, 0);
+  refresh().catch((err) => flash(err.message || String(err), true));
+}
+function statusBadge(ev) {
+  const status = String(ev.status || "");
+  let cls = "badge";
+  if (status === "matched") cls += " ok";
+  else if (status === "created") cls += " new";
+  else if (status === "rejected") cls += " bad";
+  return `<span class="${cls}">${esc(ev.status_label || status || "—")}</span>`;
+}
+function stagesHtml(stages) {
+  const s = stages || {};
+  return `<ul class="stages">
+    <li><span>Приём:</span> ${esc(s.receive || "—")}</li>
+    <li><span>Распознавание:</span> ${esc(s.recognize || "—")}</li>
+    <li><span>Отправка:</span> ${esc(s.notify || "—")}</li>
+    <li><span>Итого:</span> ${esc(s.total || "—")}</li>
+  </ul>`;
+}
+function whoCell(ev) {
+  const role = String(ev.role || "visitor").toLowerCase();
+  const name = String(ev.display_name || "").trim();
+  const key = String(ev.short_key || "").trim() || String(ev.user_id || "").slice(0, 8);
+  return `<div class="who-line"><span class="${role === "employee" ? "role-emp" : "role-vis"}">${esc(role === "employee" ? "employee" : "visitor")}</span>${name ? " · " + esc(name) : ""}</div><div class="mono muted">${esc(key || "—")}</div>`;
+}
+function renderFeed(events, venueId) {
+  const body = document.getElementById("feed-body");
+  const rows = events || [];
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="7" class="muted">Пока нет кадров.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map((ev) => {
+    const caption = [
+      fmtWhen(ev.ts), ev.camera_label || ev.camera_id, ev.status_label || ev.status,
+      String(ev.display_name || "").trim() || String(ev.short_key || "").trim(),
+    ].filter(Boolean).join(" · ");
+    const img = ev.has_image
+      ? `<div class="feed-thumb"><img alt="" src="/v1/admin/venues/${encodeURIComponent(venueId)}/recent-events/${encodeURIComponent(ev.event_id)}.jpg?t=${encodeURIComponent(ev.ts || Date.now())}"${zoom(caption, ev.user_id)} /></div>`
+      : `<div class="feed-thumb"><span class="muted" style="font-size:11px;padding:8px">нет фото</span></div>`;
+    return `<tr>
+      <td>${esc(fmtWhen(ev.ts))}</td><td>${whoCell(ev)}</td>
+      <td>${esc(ev.camera_label || ev.camera_id || "—")}</td>
+      <td>${img}<div class="feed-file">${esc(ev.filename || "—")}</div></td>
+      <td>${statusBadge(ev)}</td><td>${stagesHtml(ev.stages)}</td>
+      <td class="details">${esc(ev.details || "—")}</td>
+    </tr>`;
+  }).join("");
+}
+
+/* identity + pairs — same as before */
+function renderIdentityLookup(data, venueId) {
+  const body = document.getElementById("identity-lookup-body");
+  const u = data.user || {};
+  const subjectLabel = String(u.display_name || "").trim() || String(u.short_key || "").trim() || String(u.user_id || "").slice(0, 8);
+  const face = data.face_url
+    ? `<div class="frame-box"><img alt="profile" src="${esc(data.face_url)}?t=${Date.now()}"${zoom(subjectLabel)} /></div>`
+    : `<div class="frame-box"><div class="frame-empty">No profile face</div></div>`;
+  const etalons = data.etalons || [];
+  const neighbors = data.neighbors || [];
+  const etalonHtml = etalons.length ? etalons.map((e, i) => {
+    const pose = e.pose || {};
+    const poseBits = ["yaw","pitch","roll"].filter((k)=>pose[k]!=null).map((k)=>`${k} ${Number(pose[k]).toFixed(0)}°`).join(" · ");
+    const img = e.image_url ? `<img alt="etalon" src="${esc(e.image_url)}?t=${Date.now()}"${zoom(`${subjectLabel} · etalon #${i + 1} · q=${Number(e.face_quality || 0).toFixed(1)}`)} />` : `<div class="frame-empty">No image</div>`;
+    return `<div class="etalon-card"><div class="frame-box">${img}</div><div class="meta">#${i+1} · q=${Number(e.face_quality||0).toFixed(1)} · ${esc(e.source||"etalon")}<br>${esc(poseBits||"no pose")}</div></div>`;
+  }).join("") : `<p class="muted">No gallery etalons.</p>`;
+  const subjectId = u.user_id || "";
+  const role = String(u.role || "visitor").toLowerCase() === "employee" ? "employee" : "visitor";
+  const name = String(u.display_name || "").trim();
+  const key = String(u.short_key || "").trim() || String(subjectId).slice(0, 8);
+  const whoPrimary = name || key || "—";
+  const whoSecondary = name ? `<span class="mono muted">${esc(key)}</span>` : `<span class="muted">unnamed · short key above</span>`;
+  const neighborHtml = neighbors.length ? neighbors.map((n) => {
+    const nu = n.user || {}; const nid = nu.user_id || ""; const nkey = nu.short_key || nid;
+    const nName = String(nu.display_name || "").trim();
+    const nRole = String(nu.role || "visitor").toLowerCase() === "employee" ? "employee" : "visitor";
+    const nEtalons = nu.etalon_count != null ? Number(nu.etalon_count) : null;
+    const nQ = Number(nu.face_quality || 0).toFixed(1);
+    const sim = Number(n.score || 0).toFixed(3);
+    const img = n.face_url ? `<img alt="neighbor" src="${esc(n.face_url)}?t=${Date.now()}"${zoom(`${nName || nkey} · sim ${sim} · etalons ${nEtalons == null ? "—" : nEtalons} · q=${nQ}`, nid)} />` : `<div class="frame-empty">No face</div>`;
+    return `<div class="neighbor-card"><div class="frame-box">${img}</div>
+      <div class="meta"><strong>${esc(nName || nkey)}</strong>${nName ? ` · <span class="mono">${esc(nkey)}</span>` : ""}<br>
+      <span class="role-pill${nRole === "employee" ? " employee" : ""}">${esc(nRole)}</span>${nEtalons != null ? ` · etalons ${nEtalons}` : ""} · q=${nQ} · sim ${sim}</div>
+      <div class="row-actions">
+        <button type="button" class="secondary" data-lookup="${esc(nkey)}">Open</button>
+        <button type="button" data-merge-a="${esc(subjectId)}" data-merge-b="${esc(nid)}">Merge into search</button>
+        <button type="button" class="danger" data-purge-uid="${esc(nid)}" data-purge-key="${esc(nkey)}">Delete</button>
+      </div></div>`;
+  }).join("") : `<p class="muted">No close neighbors.</p>`;
+  body.innerHTML = `<div class="lookup-subject">${face}<div>
+    <p class="who">${esc(whoPrimary)} · <span class="role-pill${role === "employee" ? " employee" : ""}">${esc(role)}</span></p>
+    <p class="meta-line">${whoSecondary}</p>
+    <p class="meta-line mono">${esc(u.user_id||"")}</p>
+    <p class="meta-line">${esc(u.comment||"no comment")} · etalons ${etalons.length} · q=${Number(u.face_quality||0).toFixed(1)}</p>
+    <form id="identity-label-form" class="form-grid" style="margin-top:12px" data-uid="${esc(subjectId)}">
+      <div><label>Name</label><input name="display_name" value="${esc(name)}" placeholder="Visitor or employee name" maxlength="80" /></div>
+      <div>
+        <label>Role</label>
+        <select name="role">
+          <option value="visitor" ${role === "visitor" ? "selected" : ""}>visitor</option>
+          <option value="employee" ${role === "employee" ? "selected" : ""}>employee</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1" class="row-actions">
+        <button type="submit">Save label</button>
+      </div>
+    </form>
+  </div></div>
+  <div class="section-label">Etalons · ${etalons.length}</div><div class="etalon-grid">${etalonHtml}</div>
+  <div class="section-label">Closest ids</div><div class="neighbor-grid">${neighborHtml}</div>`;
+  body.querySelectorAll("[data-lookup]").forEach((el) => el.addEventListener("click", () => {
+    document.getElementById("identity-q").value = el.getAttribute("data-lookup") || "";
+    runIdentityLookup().catch((err)=>flash(err.message||String(err), true));
+  }));
+  body.querySelector("#identity-label-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const uid = e.target.getAttribute("data-uid") || subjectId;
+    if (!uid) return;
+    const fd = new FormData(e.target);
+    const displayName = String(fd.get("display_name") || "").trim();
+    const nextRole = String(fd.get("role") || "visitor").trim() || "visitor";
+    try {
+      flash("Saving label…");
+      await api(`/v1/users/${encodeURIComponent(uid)}/profile?venue_id=${encodeURIComponent(venueId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ display_name: displayName }),
+      });
+      await api(`/v1/users/${encodeURIComponent(uid)}/role?venue_id=${encodeURIComponent(venueId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ role: nextRole }),
+      });
+      await runIdentityLookup(uid);
+      flash(nextRole === "employee" ? "Labeled employee." : "Labeled visitor.");
+    } catch (err) { flash(err.message || String(err), true); }
+  });
+  body.querySelectorAll("[data-merge-a]").forEach((el) => el.addEventListener("click", async () => {
+    const a = el.getAttribute("data-merge-a") || ""; const b = el.getAttribute("data-merge-b") || "";
+    if (!a||!b||!confirm(`Merge ${b.slice(0,8)} into ${a.slice(0,8)}?`)) return;
+    try {
+      const out = await api(`/v1/venues/${encodeURIComponent(venueId)}/faces/merge`, { method:"POST", body: JSON.stringify({ user_a:a, user_b:b, actor: actorName("lookup") }) });
+      const survivor = (out.survivor && out.survivor.user_id) || a;
+      document.getElementById("identity-q").value = survivor;
+      await runIdentityLookup(survivor);
+      flash("Merged.");
+    } catch (err) { flash(err.message||String(err), true); }
+  }));
+  body.querySelectorAll("[data-purge-uid]").forEach((el) => el.addEventListener("click", async () => {
+    const uid = el.getAttribute("data-purge-uid") || "";
+    if (!uid || !confirm("Are you sure? (it will delete permanently)")) return;
+    try {
+      await api(`/v1/venues/${encodeURIComponent(venueId)}/faces/${encodeURIComponent(uid)}`, { method:"POST", body:"{}" });
+      flash("Deleted.");
+      await runIdentityLookup(subjectId);
+    } catch (err) { flash(err.message||String(err), true); }
+  }));
+}
+async function runIdentityLookup(qOverride) {
+  const venueId = currentVenue();
+  const q = String(qOverride != null ? qOverride : document.getElementById("identity-q").value || "").trim();
+  if (!venueId || !q) throw new Error("Need venue + id");
+  document.getElementById("identity-q").value = q;
+  const data = await api(`/v1/admin/venues/${encodeURIComponent(venueId)}/identity-lookup?q=${encodeURIComponent(q)}&neighbors=5`);
+  renderIdentityLookup(data, venueId);
+  flash(`Found ${data.user?.short_key || q}`);
+}
+function profileBlock(side, profile, venueId, fallbackUserId) {
+  const p = profile || {};
+  const uid = String(p.user_id || fallbackUserId || "").trim();
+  const has = !!p.has_face && !!uid;
+  const role = String(p.role || "visitor").toLowerCase();
+  const isEmp = role === "employee";
+  const name = String(p.display_name || "").trim();
+  const key = String(p.short_key || "").trim() || uid.replace(/-/g, "").slice(0, 8);
+  const etalons = p.etalon_count != null ? Number(p.etalon_count) : null;
+  const img = has
+    ? `/v1/admin/venues/${encodeURIComponent(venueId)}/users/${encodeURIComponent(uid)}/face.jpg?v=${encodeURIComponent(p.updated_at || 0)}`
+    : "";
+  const nameHtml = name ? esc(name) : `<span class="muted">unnamed</span>`;
+  const etalonHtml = etalons != null ? ` · etalons ${etalons}` : "";
+  const comment = String(p.comment || "").trim();
+  const faceHtml = has
+    ? `<img alt="${esc(side)}" src="${esc(img)}"${zoom(`${side} · ${name || "unnamed"} · ${key}`, uid)} onerror="this.outerHTML='&lt;div class=&quot;frame-empty&quot;&gt;No face&lt;/div&gt;'" />`
+    : `<div class="frame-empty">No face</div>`;
+  return `<div class="face-card">
+    <div class="face-side muted">${esc(side)}</div>
+    <div class="frame-box">${faceHtml}</div>
+    <div class="who">${nameHtml}</div>
+    <div class="meta">
+      <span class="role-pill${isEmp ? " employee" : ""}">${esc(isEmp ? "employee" : "visitor")}</span>${etalonHtml}
+      · q=${Number(p.face_quality || 0).toFixed(1)}
+    </div>
+    <div class="meta mono">${esc(key || "—")}</div>
+    ${comment ? `<div class="meta">${esc(comment)}</div>` : ""}
+  </div>`;
+}
+function updatePairSortButtons() {
+  const hi = document.getElementById("btn-sort-high");
+  const lo = document.getElementById("btn-sort-low");
+  if (hi) hi.classList.toggle("active", pairSort === "score_desc");
+  if (lo) lo.classList.toggle("active", pairSort === "score_asc");
+}
+function setPairSort(mode) {
+  pairSort = mode === "score_asc" ? "score_asc" : "score_desc";
+  localStorage.setItem("hostai_admin_pair_sort", pairSort);
+  updatePairSortButtons();
+  pairOffset = 0;
+  for (const key of ["pairs"]) delete shown[key];
+  return loadVenuePage();
+}
+function renderPairs(data, venueId) {
+  pairTotal = data.total || 0; pairOffset = data.offset || 0;
+  if (data.order === "score_asc" || data.order === "lowest" || data.order === "low") {
+    pairSort = "score_asc";
+  } else if (data.order === "score_desc" || data.order === "score" || data.order === "highest" || data.order === "high") {
+    pairSort = "score_desc";
+  }
+  updatePairSortButtons();
+  document.getElementById("dubli-count").textContent = `${pairTotal} pending`;
+  document.getElementById("pager-label").textContent = pairTotal
+    ? `${pairOffset + 1}–${Math.min(pairOffset + BATCH, pairTotal)} / ${pairTotal}`
+    : "empty";
+  const pairs = data.pairs || [];
+  const body = document.getElementById("pairs-body");
+  if (!pairs.length) {
+    body.innerHTML = `<p class="muted">Queue empty.</p>`;
+    return;
+  }
+  body.innerHTML = `<div class="pairs-grid">${pairs.map((pair) => {
+    const pairShort = String(pair.pair_id || "").slice(0, 10);
+    return `<article class="pair">
+    <div class="pair-top">
+      <div class="mono muted" title="${esc(pair.pair_id)}">${esc(pairShort)}${String(pair.pair_id || "").length > 10 ? "…" : ""}</div>
+      <div class="score">sim ${Number(pair.score || 0).toFixed(3)}</div>
+    </div>
+    <div class="faces">${profileBlock("A", pair.user_a_profile, venueId, pair.user_a)}${profileBlock("B", pair.user_b_profile, venueId, pair.user_b)}</div>
+    <div class="pair-actions">
+      <button type="button" data-merge="${esc(pair.pair_id)}">Merge</button>
+      <button type="button" class="secondary" data-diff="${esc(pair.pair_id)}">Different</button>
+      <button type="button" class="ghost" data-del-a="${esc(pair.pair_id)}" data-uid="${esc(pair.user_a)}">Del A</button>
+      <button type="button" class="ghost" data-del-b="${esc(pair.pair_id)}" data-uid="${esc(pair.user_b)}">Del B</button>
+    </div></article>`;
+  }).join("")}</div>`;
+}
+
+function tenantPayloadFromForm(fd, { requirePassword = false } = {}) {
+  const activeRaw = fd.get("active_select");
+  const body = {
+    venue_id: String(fd.get("venue_id") || "").trim(),
+    venue_name: String(fd.get("venue_name") || "").trim(),
+    product_line: String(fd.get("product_line") || "retail").trim(),
+    email: String(fd.get("email") || "").trim(),
+    owner_name: String(fd.get("owner_name") || "").trim(),
+    owner_phone: String(fd.get("owner_phone") || "").trim(),
+    city: String(fd.get("city") || "").trim(),
+    address: String(fd.get("address") || "").trim(),
+    device_id: String(fd.get("device_id") || "").trim(),
+    cameras_note: String(fd.get("cameras_note") || "").trim(),
+    telegram_bot: String(fd.get("telegram_bot") || "").trim(),
+    telegram_chat_id: String(fd.get("telegram_chat_id") || "").trim(),
+    notes: String(fd.get("notes") || "").trim(),
+    active: activeRaw == null ? true : String(activeRaw) === "true",
+    launch_webhook: fd.get("launch_webhook") === "1" || fd.get("launch_webhook") === "on",
+  };
+  const password = String(fd.get("password") || "").trim();
+  if (password) body.password = password;
+  else if (requirePassword) throw new Error("password required for new venue");
+  const token = String(fd.get("telegram_bot_token") || "").trim();
+  if (token) body.telegram_bot_token = token;
+  return body;
+}
+function venueObj(vid) { return venues.find((x) => x.venue_id === vid) || { venue_id: vid }; }
+
+const CAPTURE_VIEWS = [["", "—"], ["frontal", "Frontal"], ["angled", "Angled"], ["overhead", "Overhead"], ["hall", "Hall"]];
+const CAPTURE_PICTURES = [["", "—"], ["face", "Face crop"], ["face_and_scene", "Face and wide scene"], ["scene", "Wide scene only"]];
+const CAPTURE_LIGHTS = [["", "—"], ["day", "Daylight"], ["infrared", "Infrared"], ["mixed", "Mixed"]];
+function captureOf(cam) {
+  const c = (cam && cam.capture) || {};
+  return {
+    view: c.view || "",
+    resolution: c.resolution || "",
+    shutter: c.shutter || "",
+    picture: c.picture || "",
+    light: c.light || "",
+    note: c.note || "",
+  };
+}
+function optionList(pairs, current) {
+  return pairs.map(([value, label]) => `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(label)}</option>`).join("");
+}
+function choiceLabel(pairs, value) {
+  const hit = pairs.find(([v]) => v === value);
+  return hit && hit[0] ? hit[1] : "—";
+}
+function policyNum(n, digits) {
+  const v = Number(n);
+  return Number.isFinite(v) ? (digits == null ? String(v) : v.toFixed(digits)) : "—";
+}
+function policyDeg(n) {
+  const v = Number(n);
+  return Number.isFinite(v) ? `${Math.round(v)}°` : "—";
+}
+function captureFormHtml(vid, cam) {
+  const cap = captureOf(cam);
+  return `<form class="capture-form" data-vid="${esc(vid)}" data-device="${esc(cam.device_id)}" data-label="${esc(cam.label || "")}" data-active="${cam.active === false ? "0" : "1"}">
+    <div class="mono" style="grid-column:1/-1">${esc(cam.device_id)} · ${esc(cam.label || "Camera")}</div>
+    <div><label>View</label><select name="view">${optionList(CAPTURE_VIEWS, cap.view)}</select></div>
+    <div><label>Frame</label><input name="resolution" value="${esc(cap.resolution)}" placeholder="1920×1080" maxlength="40" /></div>
+    <div><label>Shutter</label><input name="shutter" value="${esc(cap.shutter)}" placeholder="1/100" maxlength="40" /></div>
+    <div><label>Picture sent</label><select name="picture">${optionList(CAPTURE_PICTURES, cap.picture)}</select></div>
+    <div><label>Light</label><select name="light">${optionList(CAPTURE_LIGHTS, cap.light)}</select></div>
+    <div style="grid-column:1/-1"><label>Note</label><input name="note" value="${esc(cap.note)}" placeholder="backlight, night IR" maxlength="160" /></div>
+    <div style="grid-column:1/-1"><button type="submit">Save camera facts</button></div>
+  </form>`;
+}
+
+function tenantRowHtml(vid) {
+  const sheet = sheetByVenue[vid] || {};
+  const v = venueObj(vid);
+  const line = productLine(vid, v);
+  const cams = camerasByVenue[vid] || [];
+  const name = sheet.venue_name || v.name || vid;
+  const owner = sheet.owner_name || sheet.email || "—";
+  const coreLink = coreWebUrl
+    ? `<p class="kv"><a href="${esc(coreWebUrl)}/venues/${encodeURIComponent(v.hostai_slug || vid)}/edit" target="_blank" rel="noopener">Open this venue in HostAI Core →</a></p>`
+    : "";
+  return `<button type="button" class="tenant-summary" data-toggle="${esc(vid)}">
+        <span class="chev"></span>
+        <span><strong>${esc(name)}</strong><div class="mono muted">${esc(vid)}</div></span>
+        <span><span class="pill ${esc(line)}">${esc(line)}</span> <span class="pill">${cams.length ? `${cams.length} camera${cams.length === 1 ? "" : "s"}` : "no cameras"}</span></span>
+        <span class="kv"><strong>${esc(owner)}</strong><br>${esc([sheet.city, sheet.address].filter(Boolean).join(" · ") || "—")}</span>
+        <span class="row-actions"><a href="/admin/venue/${encodeURIComponent(vid)}" data-route>Debug →</a></span>
+      </button>
+      <div class="tenant-details">
+        <form class="tenant-edit-form form-grid" data-vid="${esc(vid)}" style="margin-bottom:14px">
+          <input type="hidden" name="venue_id" value="${esc(vid)}" />
+          <div><label>Venue name</label><input name="venue_name" value="${esc(name)}" /></div>
+          <div>
+            <label>Product line</label>
+            <select name="product_line">
+              <option value="retail" ${line === "retail" ? "selected" : ""}>retail</option>
+              <option value="horeca" ${line === "horeca" ? "selected" : ""}>horeca</option>
+            </select>
+          </div>
+          <div><label>Owner email</label><input name="email" type="email" value="${esc(sheet.email || "")}" required /></div>
+          <div><label>Password (blank = keep)</label><input name="password" type="text" autocomplete="off" placeholder="unchanged" /></div>
+          <div><label>Owner name</label><input name="owner_name" value="${esc(sheet.owner_name || "")}" /></div>
+          <div>
+            <label>Active</label>
+            <select name="active_select">
+              <option value="true" ${String(sheet.active || "true").toLowerCase() !== "false" ? "selected" : ""}>true</option>
+              <option value="false" ${String(sheet.active || "").toLowerCase() === "false" ? "selected" : ""}>false</option>
+            </select>
+          </div>
+          <div><label>City</label><input name="city" value="${esc(sheet.city || "")}" /></div>
+          <div><label>Address</label><input name="address" value="${esc(sheet.address || "")}" /></div>
+          <div><label>Device id (ledger)</label><input name="device_id" value="${esc(sheet.device_id || "")}" /></div>
+          <div><label>Cameras note</label><input name="cameras_note" value="${esc(sheet.cameras_note || "")}" /></div>
+          <div><label>Telegram @bot (ledger)</label><input name="telegram_bot" value="${esc(sheet.telegram_bot || "")}" /></div>
+          <div><label>Telegram chat id</label><input name="telegram_chat_id" value="${esc(sheet.telegram_chat_id || v.telegram_chat_id || "")}" /></div>
+          <div><label>Bot token (retail only, blank=keep)</label><input name="telegram_bot_token" type="password" autocomplete="off" /></div>
+          <div><label>Notes</label><input name="notes" value="${esc(sheet.notes || "")}" /></div>
+          <div style="grid-column:1/-1" class="row-actions">
+            <button type="submit">Save edits → Sheet</button>
+            ${line === "retail" ? `<label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)"><input type="checkbox" name="launch_webhook" value="1" /> Launch webhook</label>
+            <button type="button" class="secondary" data-launch="${esc(vid)}">Relaunch only</button>` : `<span class="hint">HoReCa Telegram runtime stays on HostAI Core</span>`}
+          </div>
+        </form>
+        <div class="detail-grid">
+          <div>
+            <h2 style="margin-top:0">Cameras</h2>
+            <form class="form-grid cam-form" data-vid="${esc(vid)}">
+              <div><label>Device id</label><input name="device_id" required placeholder="MAC / serial" /></div>
+              <div><label>Label</label><input name="label" placeholder="Entrance" /></div>
+              <div style="grid-column:1/-1"><button type="submit">Attach</button></div>
+            </form>
+            <table><thead><tr><th>Device</th><th>Label</th><th></th></tr></thead>
+            <tbody>${cams.map((c)=>`<tr><td class="mono">${esc(c.device_id)}</td><td>${esc(c.label||"—")}</td>
+              <td><button type="button" class="danger" data-del-cam="${esc(c.device_id)}" data-vid="${esc(vid)}">Remove</button></td></tr>`).join("")
+              || `<tr><td colspan="3" class="muted">No cameras</td></tr>`}</tbody></table>
+            ${cams.length ? `<h2>For Vision</h2><p class="hint">Frame size, shutter, view, the file the camera posts, and the light. Saved with the camera. Recognition does not use them yet.</p>${cams.map((c) => captureFormHtml(vid, c)).join("")}` : ""}
+          </div>
+          <div>
+            ${line === "horeca" ? `<h2 style="margin-top:0">Set in HostAI Core</h2>
+            <p class="hint">The staff schedule sheet, the schedule layout («Тип графика»: staff names down the left side, or shift slots down the left side), opening hours and the Telegram bot belong to HostAI Core and are edited there. Saving on this page updates the owner's Analytics login and the venue's record in Vision.</p>
+            ${coreLink}` : `<h2 style="margin-top:0">Runtime note</h2>
+            <p class="hint">Retail Telegram bot token/chat live in Firestore; owner login email/password are pushed to Google Sheet for /login.</p>
+            <p class="kv">Firestore bot token set: <strong>${v.telegram_bot_token_set ? "yes" : "no"}</strong></p>`}
+          </div>
+        </div>
+      </div>`;
+}
+// A venue row that someone is typing in is left alone until it is saved or collapsed.
+function rowBusy(row) {
+  if (!row.classList.contains("open")) return false;
+  const el = document.activeElement;
+  return row.dataset.dirty === "1" || (row.contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName));
+}
+const rowShown = {};
+function renderAccordion() {
+  const root = document.getElementById("tenants-accordion");
+  const ids = [...new Set([...sheetRows.map((r)=>r.venue_id), ...venues.map((v)=>v.venue_id)])].sort();
+  if (!ids.length) {
+    root.innerHTML = `<p class="muted">No venues in Sheet or Firestore.</p>`;
+    for (const key of Object.keys(rowShown)) delete rowShown[key];
+    return;
+  }
+  root.querySelectorAll(":scope > :not(.tenant-row)").forEach((el) => el.remove());
+  const rows = {};
+  root.querySelectorAll(":scope > .tenant-row").forEach((row) => {
+    if (ids.includes(row.dataset.vid)) rows[row.dataset.vid] = row;
+    else { delete rowShown[row.dataset.vid]; row.remove(); }
+  });
+  let previous = null;
+  for (const vid of ids) {
+    const html = tenantRowHtml(vid);
+    let row = rows[vid];
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "tenant-row";
+      row.dataset.vid = vid;
+      if (previous) previous.after(row); else root.prepend(row);
+      delete rowShown[vid];
+    }
+    if (rowShown[vid] !== html && !rowBusy(row)) {
+      row.innerHTML = html;
+      rowShown[vid] = html;
+      delete row.dataset.dirty;
+    }
+    row.classList.toggle("open", openVenueId === vid);
+    previous = row;
+  }
+}
+
+function renderVision() {
+  const settings = venues.map((v) => {
+    const p = v.effective_quality_policy || {};
+    return {
+      id: v.venue_id,
+      name: v.name || v.venue_id,
+      match: p.match_threshold,
+      yaw: p.max_yaw_deg,
+      pitch: p.max_pitch_deg,
+      roll: p.max_roll_deg,
+      sharp: p.sharpness_min,
+      det: p.det_score_min,
+      px: p.face_px_min,
+      create: p.gate_create,
+      extra: p.gate_match_associate,
+    };
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const cams = [];
+  for (const v of venues) {
+    for (const c of camerasByVenue[v.venue_id] || []) {
+      cams.push({ venue: v.name || v.venue_id, label: c.label || "", device_id: c.device_id, capture: captureOf(c) });
+    }
+  }
+  cams.sort((a, b) => a.venue.localeCompare(b.venue) || a.label.localeCompare(b.label) || a.device_id.localeCompare(b.device_id));
+  if (!changed("vision", { settings, cams })) return;
+  const settingsBody = document.getElementById("vision-settings-body");
+  const camerasBody = document.getElementById("vision-cameras-body");
+  if (!settingsBody || !camerasBody) return;
+  settingsBody.innerHTML = settings.length
+    ? settings.map((s) => `<tr>
+        <td class="wrap"><strong>${esc(s.name)}</strong><div class="mono muted">${esc(s.id)}</div></td>
+        <td>${policyNum(s.match, 2)}</td>
+        <td>${policyDeg(s.yaw)}</td>
+        <td>${policyDeg(s.pitch)}</td>
+        <td>${policyDeg(s.roll)}</td>
+        <td>${policyNum(s.sharp, 0)}</td>
+        <td>${policyNum(s.det, 2)}</td>
+        <td>${policyNum(s.px, 0)}</td>
+        <td>${s.create === false ? "No" : "Yes"}</td>
+        <td>${s.extra === false ? "No" : "Yes"}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="10" class="muted">No venues</td></tr>`;
+  camerasBody.innerHTML = cams.length
+    ? cams.map((c) => `<tr>
+        <td class="wrap"><strong>${esc(c.venue)}</strong><div class="mono muted">${esc(c.label || c.device_id)}</div></td>
+        <td>${esc(choiceLabel(CAPTURE_VIEWS, c.capture.view))}</td>
+        <td>${esc(c.capture.resolution || "—")}</td>
+        <td>${esc(c.capture.shutter || "—")}</td>
+        <td>${esc(choiceLabel(CAPTURE_PICTURES, c.capture.picture))}</td>
+        <td>${esc(choiceLabel(CAPTURE_LIGHTS, c.capture.light))}</td>
+        <td class="wrap">${esc(c.capture.note || "—")}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="7" class="muted">No cameras attached</td></tr>`;
+}
+
+function renderPending(devices) {
+  if (!changed("pending", devices)) return;
+  document.getElementById("admin-pending-body").innerHTML = devices.length
+    ? devices.map((d) => `<tr>
+        <td class="mono">${esc(d.device_id)}</td>
+        <td class="muted">${fmtWhen(d.last_seen_at)} · hits ${d.hit_count||1}</td>
+        <td class="row-actions">
+          <button type="button" class="secondary" data-use-pending="${esc(d.device_id)}">Use in open venue</button>
+          <button type="button" class="ghost" data-dismiss="${esc(d.device_id)}">Dismiss</button>
+        </td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">No unmapped devices</td></tr>`;
+}
+
+// The whole venue list arrives in one call. `fresh` re-reads the owners sheet
+// first; used right after a save so the saved values are what comes back.
+async function loadAdmin({ fresh = false, followUp = false } = {}) {
+  const seq = ++loadSeq;
+  const data = await api(`/v1/admin/overview${fresh ? "?fresh=1" : ""}`);
+  if (seq !== loadSeq || route.view !== "admin") return;   // a newer load or another page took over
+  adminEmail = (data.admin || {}).email || adminEmail;
+  venues = data.venues || [];
+  coreWebUrl = data.core_web_url || "";
+  const sheet = data.sheet || {};
+  sheetRows = sheet.rows || [];
+  sheetByVenue = {};
+  for (const row of sheetRows) sheetByVenue[row.venue_id] = row;
+  camerasByVenue = {};
+  for (const cam of data.cameras || []) (camerasByVenue[cam.venue_id] = camerasByVenue[cam.venue_id] || []).push(cam);
+  renderNav();
+  document.getElementById("sheet-status").textContent = sheet.ok
+    ? `Sheet mirror · ${sheetRows.length} owner row(s) · Admin writes push here`
+    : `Sheet mirror error: ${sheet.error || "unknown"} (Admin can still save when SA is fixed)`;
+  renderAccordion();
+  renderVision();
+  renderPending(data.pending_devices || []);
+  if (changed("flow", data.flow || {})) renderFlow(data.flow || {});
+  // The server answered with an older copy of the sheet and is renewing it: look once more shortly.
+  if (sheet.stale && !followUp) setTimeout(() => loadAdmin({ followUp: true }).catch(() => {}), 2500);
+}
+
+let flowFocusId = "";
+
+function fmtCount(n) {
+  return Number(n || 0).toLocaleString("en-US");
+}
+function fmtPct(part, whole) {
+  const w = Number(whole) || 0;
+  if (w <= 0) return "0%";
+  return `${Math.round((100 * Number(part || 0)) / w)}%`;
+}
+function cssId(id) {
+  if (window.CSS && CSS.escape) return CSS.escape(id);
+  return String(id).replace(/["\\]/g, "\\$&");
+}
+function truncFlowName(label, countStr, pctStr, width) {
+  const reserved = (countStr.length + pctStr.length) * 7.2 + 22;
+  const maxChars = Math.max(3, Math.floor((width - reserved) / 6.6));
+  const text = String(label || "");
+  if (text.length <= maxChars) return text;
+  return `${text.slice(0, Math.max(1, maxChars - 1))}…`;
+}
+
+function bindFlow() {
+  const card = document.getElementById("flow-card");
+  const svg = document.getElementById("flow-sankey");
+  if (!card || !svg || card.dataset.flowBound) return;
+  card.dataset.flowBound = "1";
+  const pick = (e) => e.target.closest && e.target.closest("[data-flow]");
+  svg.addEventListener("pointerover", (e) => {
+    const el = pick(e);
+    if (!el || !svg.contains(el)) return;
+    const id = el.getAttribute("data-flow");
+    if (id && id !== flowFocusId) focusFlow(id);
+  });
+  let flowResizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(flowResizeTimer);
+    flowResizeTimer = setTimeout(() => {
+      if (!shown.flow) return;
+      const raw = shown.flow;
+      try {
+        const data = JSON.parse(raw);
+        shown.flow = "";
+        renderFlow(data);
+        shown.flow = raw;
+      } catch (err) {
+        shown.flow = raw;
+      }
+    }, 150);
+  });
+  svg.addEventListener("focusin", (e) => {
+    const el = pick(e);
+    if (el) focusFlow(el.getAttribute("data-flow"));
+  });
+  card.addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-jump]");
+    if (!chip || !card.contains(chip)) return;
+    const id = chip.getAttribute("data-jump");
+    focusFlow(id);
+    const el = svg.querySelector(`[data-flow="${cssId(id)}"]`);
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  });
+  card.addEventListener("keydown", (e) => {
+    if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) return;
+    if (!e.target.closest("#flow-sankey, #flow-chips, #flow-readout")) return;
+    if (e.key === "Escape") {
+      flowFocusId = "";
+      focusFlow("");
+      return;
+    }
+    e.preventDefault();
+    moveFlow(e.key);
+  });
+}
+
+function focusFlow(id) {
+  const svg = document.getElementById("flow-sankey");
+  const readout = document.getElementById("flow-readout");
+  if (!svg) return;
+  flowFocusId = id || "";
+  svg.querySelectorAll(".is-hot").forEach((el) => el.classList.remove("is-hot"));
+  svg.querySelector("#flow-hot-count")?.remove();
+  document.querySelectorAll("#flow-chips .flow-chip").forEach((chip) => {
+    chip.classList.toggle("is-on", chip.getAttribute("data-jump") === id);
+  });
+  const el = id ? svg.querySelector(`[data-flow="${cssId(id)}"]`) : null;
+  if (!el) {
+    svg.classList.remove("is-dim");
+    setFlowReadout(readout ? (readout.dataset.rest || "") : "");
+    return;
+  }
+  svg.classList.add("is-dim");
+  el.classList.add("is-hot");
+  const from = el.getAttribute("data-from");
+  const to = el.getAttribute("data-to");
+  if (from && to) {
+    svg.querySelector(`[data-flow="${cssId(from)}"]`)?.classList.add("is-hot");
+    svg.querySelector(`[data-flow="${cssId(to)}"]`)?.classList.add("is-hot");
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.id = "flow-hot-count";
+    text.setAttribute("class", "hot-count");
+    text.setAttribute("x", el.getAttribute("data-mx") || "0");
+    text.setAttribute("y", el.getAttribute("data-my") || "0");
+    text.setAttribute("text-anchor", "middle");
+    text.textContent = el.getAttribute("data-nlabel") || "";
+    svg.appendChild(text);
+  } else {
+    svg.querySelectorAll(".link").forEach((link) => {
+      if (link.getAttribute("data-from") !== id && link.getAttribute("data-to") !== id) return;
+      link.classList.add("is-hot");
+      const other = link.getAttribute("data-from") === id ? link.getAttribute("data-to") : link.getAttribute("data-from");
+      if (other) svg.querySelector(`[data-flow="${cssId(other)}"]`)?.classList.add("is-hot");
+    });
+  }
+  setFlowReadout(el.getAttribute("data-readout") || "");
+}
+
+function setFlowReadout(text) {
+  const readout = document.getElementById("flow-readout");
+  if (!readout) return;
+  const match = String(text || "").match(/^([0-9,]+)\s·\s([\s\S]*)$/);
+  if (!match) {
+    readout.textContent = text || "";
+    return;
+  }
+  readout.innerHTML = `<strong>${esc(match[1])}</strong> · ${esc(match[2])}`;
+}
+
+function moveFlow(key) {
+  const svg = document.getElementById("flow-sankey");
+  if (!svg) return;
+  const cur = flowFocusId ? svg.querySelector(`[data-flow="${cssId(flowFocusId)}"]`) : null;
+  if (!cur) {
+    const first = svg.querySelector(".node");
+    if (first) focusFlow(first.getAttribute("data-flow"));
+    return;
+  }
+  const isLink = cur.classList.contains("link");
+  let next = null;
+  if (key === "ArrowUp" || key === "ArrowDown") {
+    const dir = key === "ArrowDown" ? 1 : -1;
+    if (!isLink) {
+      const col = cur.getAttribute("data-col");
+      const list = [...svg.querySelectorAll(`.node[data-col="${col}"]`)];
+      next = list[list.indexOf(cur) + dir] || null;
+    } else {
+      const from = cur.getAttribute("data-from");
+      const list = [...svg.querySelectorAll(".link")].filter((link) => link.getAttribute("data-from") === from);
+      next = list[list.indexOf(cur) + dir] || null;
+    }
+  } else if (key === "ArrowRight") {
+    next = isLink
+      ? svg.querySelector(`[data-flow="${cssId(cur.getAttribute("data-to"))}"]`)
+      : extremeLink(svg, cur.getAttribute("data-flow"), "from");
+  } else if (key === "ArrowLeft") {
+    next = isLink
+      ? svg.querySelector(`[data-flow="${cssId(cur.getAttribute("data-from"))}"]`)
+      : extremeLink(svg, cur.getAttribute("data-flow"), "to");
+  }
+  if (!next) return;
+  focusFlow(next.getAttribute("data-flow"));
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function extremeLink(svg, nodeId, side) {
+  let best = null;
+  let bestN = -1;
+  svg.querySelectorAll(".link").forEach((link) => {
+    if (link.getAttribute(side === "from" ? "data-from" : "data-to") !== nodeId) return;
+    const n = Number(link.getAttribute("data-n") || 0);
+    if (n > bestN) { best = link; bestN = n; }
+  });
+  return best;
+}
+
+function renderFlow(flow) {
+  bindFlow();
+  const svg = document.getElementById("flow-sankey");
+  const empty = document.getElementById("flow-empty");
+  const dayEl = document.getElementById("flow-day");
+  const chipsEl = document.getElementById("flow-chips");
+  const balanceEl = document.getElementById("flow-balance");
+  const readout = document.getElementById("flow-readout");
+  if (!svg || !empty) return;
+  const total = Number(flow.total || 0);
+  const ready = Number((flow.gates || {}).telegram_ready || 0);
+  const rejected = Number((flow.gates || {}).rejected || 0);
+  const visitor = Number((flow.finals || {}).visitor || 0);
+  const employee = Number((flow.finals || {}).employee || 0);
+  const cooldown = Number((flow.finals || {}).cooldown || 0);
+  const cards = visitor + employee + cooldown;
+  const noCard = Math.max(0, ready - cards);
+  const endpointSum = Object.values(flow.endpoints || {}).reduce((sum, n) => sum + Number(n || 0), 0);
+  const openAt = flow.day_open || "06:00";
+  const fromClock = flow.counts_from ? String(flow.counts_from).replace(/\s*Asia\/Almaty\s*/i, "").trim() : "";
+  const dayLabel = flow.day
+    ? `${flow.day} · ${openAt}–${openAt} · ${flow.tz || "Asia/Almaty"}`
+    : `Today · ${openAt}–${openAt} · Asia/Almaty`;
+  if (dayEl) dayEl.textContent = fromClock ? `${dayLabel} · from ${fromClock}` : dayLabel;
+  const rest = "Select a bar or ribbon.";
+  if (readout) readout.dataset.rest = rest;
+
+  const chip = (id, label, n, whole, note) => {
+    const pct = fmtPct(n, whole);
+    const tip = `${fmtCount(n)} · ${label}${note ? ` · ${note}` : ""} · ${id === "all" ? dayLabel : `${pct} of image hits`}`;
+    const p = id === "all" ? "" : `<span class="p">${pct}</span>`;
+    const noteHtml = note ? `<span class="note">${esc(note)}</span>` : "";
+    return `<button type="button" class="flow-chip" data-jump="${esc(id)}" title="${esc(tip)}"><span class="k">${esc(label)}</span><strong>${fmtCount(n)}</strong>${p}${noteHtml}</button>`;
+  };
+  if (chipsEl) {
+    chipsEl.innerHTML = [
+      chip("all", "Image hits", total, total, "every image"),
+      chip("gate:telegram_ready", "Telegram-ready", ready, total, noCard ? `${fmtCount(noCard)} no card` : ""),
+      chip("gate:rejected", "Rejected", rejected, total, ""),
+      chip("final:visitor", "Visitors", visitor, total, ""),
+      chip("final:employee", "Employees", employee, total, ""),
+      chip("final:cooldown", "90s cooldown", cooldown, total, ""),
+    ].join("");
+  }
+  if (balanceEl) {
+    const classified = ready + rejected;
+    const mismatch = total > 0 && (endpointSum !== total || classified > total);
+    balanceEl.hidden = !mismatch;
+    balanceEl.classList.toggle("warn", mismatch);
+    balanceEl.textContent = mismatch ? "Hit totals do not match — refresh before trusting a split." : "";
+  }
+
+  if (!total) {
+    empty.hidden = false;
+    svg.innerHTML = "";
+    svg.classList.remove("is-dim");
+    svg.setAttribute("viewBox", "0 0 960 40");
+    svg.style.height = "40px";
+    flowFocusId = "";
+    setFlowReadout(rest);
+    return;
+  }
+  empty.hidden = true;
+
+  const finals = [
+    { id: "final:visitor", label: "Visitors", n: visitor, color: "#1a6b8a", note: "visitor card sent" },
+    { id: "final:employee", label: "Employees", n: employee, color: "#0b6e4f", note: "employee card sent" },
+    { id: "final:cooldown", label: "90s cooldown", n: cooldown, color: "#9a6700", note: "same person muted, including employees" },
+  ];
+  if (noCard) finals.push({ id: "final:no_card", label: "Ready, no card", n: noCard, color: "#8a97a3", note: "ready frame with no Telegram card" });
+
+  const colNodes = [
+    (flow.venues || []).map((v) => ({ id: `venue:${v.id}`, label: v.label || v.id, n: Number(v.n || 0), color: "#0b6e4f", kind: "venue" })),
+    Object.entries(flow.endpoints || {}).map(([k, n]) => ({ id: `endpoint:${k}`, label: k, n: Number(n || 0), color: "#1d4f91", kind: "endpoint" })).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)),
+    [
+      { id: "gate:telegram_ready", label: "Telegram-ready", n: ready, color: "#2f6f4e", kind: "gate" },
+      { id: "gate:rejected", label: "Rejected", n: rejected, color: "#b42318", kind: "gate" },
+    ].filter((n) => n.n > 0),
+    finals.filter((n) => n.n > 0).map((n) => ({ ...n, kind: "final" })),
+  ];
+
+  const wrap = document.getElementById("flow-wrap");
+  const W = Math.max(880, wrap?.clientWidth || 880);
+  const gapX = 44;
+  const padX = 4;
+  const colW = (W - padX * 2 - gapX * 3) / 4;
+  const labelH = 18;
+  const slotGap = 8;
+  const maxSum = Math.max(1, ...colNodes.map((nodes) => nodes.reduce((sum, node) => sum + node.n, 0)));
+  const px = 240 / maxSum;
+  const layout = {};
+  let chartH = 24;
+  colNodes.forEach((nodes, col) => {
+    let y = 8;
+    nodes.forEach((node) => {
+      const barH = node.n * px;
+      layout[node.id] = {
+        ...node, col, x: padX + col * (colW + gapX), y, barY: y + labelH, barH, w: colW,
+      };
+      y += labelH + barH + slotGap;
+    });
+    chartH = Math.max(chartH, y);
+  });
+
+  const nodeReadout = (node) => {
+    const n = fmtCount(node.n);
+    const ofDay = fmtPct(node.n, total);
+    if (node.id === "gate:telegram_ready") {
+      return `${n} · Telegram-ready · ${ofDay} of image hits · ${fmtCount(cards)} became a card, ${fmtCount(noCard)} did not`;
+    }
+    if (node.id === "gate:rejected") {
+      return `${n} · Rejected · ${ofDay} of image hits · not sent to Telegram`;
+    }
+    if (node.kind === "final") {
+      return `${n} · ${node.label} · ${fmtPct(node.n, ready)} of Telegram-ready · ${ofDay} of image hits · ${node.note}`;
+    }
+    return `${n} · ${node.label} · ${ofDay} of today's image hits · every image, not unique visitors`;
+  };
+  Object.values(layout).forEach((node) => { node.readout = nodeReadout(node); });
+
+  const links = (flow.links || []).map((link) => ({ from: link.from, to: link.to, n: Number(link.n || 0) })).filter((link) => link.n > 0 && layout[link.from] && layout[link.to]);
+  if (noCard && layout["gate:telegram_ready"] && layout["final:no_card"]) {
+    links.push({ from: "gate:telegram_ready", to: "final:no_card", n: noCard });
+  }
+  Object.values(layout).forEach((node) => { node.inY = node.barY; node.outY = node.barY; });
+
+  const ribbons = [];
+  const drawLayer = (pred) => {
+    links.filter(pred).sort((a, b) => layout[a.from].barY - layout[b.from].barY || layout[a.to].barY - layout[b.to].barY).forEach((link) => {
+      const a = layout[link.from];
+      const b = layout[link.to];
+      const t = link.n * px;
+      const y0 = a.outY;
+      const y1 = b.inY;
+      a.outY += t;
+      b.inY += t;
+      const x0 = a.x + a.w;
+      const x1 = b.x;
+      const ofSource = fmtPct(link.n, a.n);
+      const readoutText = `${fmtCount(link.n)} · ${a.label} → ${b.label} · ${ofSource} of ${a.label} · ${fmtPct(link.n, total)} of today`;
+      ribbons.push({ ...link, t, y0, y1, x0, x1, color: b.color, readout: readoutText });
+    });
+  };
+  drawLayer((link) => link.from.startsWith("venue:"));
+  drawLayer((link) => link.from.startsWith("endpoint:"));
+  drawLayer((link) => link.from.startsWith("gate:"));
+
+  const linkPath = (r) => {
+    const cx = (r.x0 + r.x1) / 2;
+    const y0 = r.y0;
+    const y1 = r.y1;
+    const t = Math.max(r.t, 0.6);
+    return `M${r.x0},${y0} C${cx},${y0} ${cx},${y1} ${r.x1},${y1} L${r.x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${r.x0},${y0 + t} Z`;
+  };
+  const linkHtml = ribbons.map((r) => {
+    const id = `link:${r.from}>${r.to}`;
+    const my = (r.y0 + r.y1) / 2 + Math.max(r.t, 0.6) / 2;
+    const mx = (r.x0 + r.x1) / 2;
+    return `<path class="link" tabindex="0" data-flow="${esc(id)}" data-from="${esc(r.from)}" data-to="${esc(r.to)}" data-n="${r.n}" data-nlabel="${esc(fmtCount(r.n))}" data-mx="${mx}" data-my="${my}" data-readout="${esc(r.readout)}" d="${linkPath(r)}" fill="${r.color}"><title>${esc(r.readout)}</title></path>`;
+  }).join("");
+  const nodeHtml = Object.values(layout).map((n) => {
+    const countStr = fmtCount(n.n);
+    const pctStr = fmtPct(n.n, total);
+    const name = truncFlowName(n.label, countStr, pctStr, n.w);
+    return `<g class="node" tabindex="0" data-flow="${esc(n.id)}" data-col="${n.col}" data-n="${n.n}" data-readout="${esc(n.readout)}">
+      <text class="node-label" x="${n.x}" y="${n.y + 13}">${esc(name)} <tspan class="node-count">${esc(countStr)}</tspan> <tspan class="node-pct">${esc(pctStr)}</tspan></text>
+      <rect x="${n.x}" y="${n.barY}" width="${n.w}" height="${Math.max(n.barH, 2)}" rx="4" fill="${n.color}"></rect>
+      <title>${esc(n.readout)}</title>
+    </g>`;
+  }).join("");
+
+  svg.setAttribute("viewBox", `0 0 ${W} ${Math.max(chartH, 80)}`);
+  svg.style.height = `${Math.max(chartH, 80)}px`;
+  svg.innerHTML = linkHtml + nodeHtml;
+  const kept = flowFocusId && (flowFocusId === "all" || svg.querySelector(`[data-flow="${cssId(flowFocusId)}"]`));
+  if (kept) focusFlow(flowFocusId);
+  else {
+    flowFocusId = "";
+    setFlowReadout(rest);
+  }
+}
+
+// The whole venue debug page arrives in one call.
+async function loadVenuePage() {
+  const seq = ++loadSeq;
+  const venueId = route.venueId;
+  const data = await api(`/v1/admin/venues/${encodeURIComponent(venueId)}/debug?limit=${BATCH}&offset=${pairOffset}&order=${encodeURIComponent(pairSort)}`);
+  if (seq !== loadSeq || route.view !== "venue" || route.venueId !== venueId) return;
+  const pairs = data.pairs || {};
+  if (!(pairs.pairs || []).length && pairs.total > 0 && pairOffset > 0) {
+    // The page being shown has emptied (its last card was resolved): step back to the last page that has cards.
+    pairOffset = Math.floor((pairs.total - 1) / BATCH) * BATCH;
+    return loadVenuePage();
+  }
+  adminEmail = (data.admin || {}).email || adminEmail;
+  venues = data.venues || venues;
+  renderNav();
+  const sheet = data.sheet || {};
+  const venue = data.venue || {};
+  const line = productLine(venueId, venue);
+  const cameras = (data.cameras || []).length;
+  document.getElementById("venue-meta").textContent =
+    `${sheet.venue_name || venue.name || venueId} · ${line}`
+    + (sheet.email ? ` · ${sheet.email}` : "")
+    + (sheet.city || sheet.address ? ` · ${[sheet.city, sheet.address].filter(Boolean).join(", ")}` : "")
+    + ` · ${cameras} camera(s) · Sheet ledger only (edit on Admin)`;
+  if (changed("pairs", pairs)) renderPairs(pairs, venueId);
+  if (changed("staff", [data.staff, cameras])) renderStaff(data.staff || [], venueId, { cameras, productLine: line });
+  if (changed("feed", data.events)) renderFeed(data.events || [], venueId);
+}
+function refresh(opts) { return route.view === "admin" ? loadAdmin(opts) : loadVenuePage(); }
+
+function renderStaff(rows, venueId, meta = {}) {
+  const body = document.getElementById("staff-body");
+  if (!body) return;
+  const count = document.getElementById("staff-count");
+  count.hidden = !rows.length;
+  count.textContent = `${rows.length} staff`;
+  if (!rows.length) {
+    body.className = "muted";
+    const cams = Number(meta.cameras || 0);
+    if (cams === 0) {
+      body.textContent = "No employees yet, and no cameras attached on vision. Label a face as employee in Identity lookup after recognition.";
+    } else {
+      body.textContent = "No employees yet. Open a face in Identity lookup → set name + role=employee (or Telegram «Сотрудник»).";
+    }
+    return;
+  }
+  body.className = "";
+  // Everyone in this list is an employee, so the table has no role column.
+  body.innerHTML = `<table class="feed"><thead><tr><th>Name</th><th>Etalons</th><th></th></tr></thead><tbody>${
+    rows.map((row) => {
+      const uid = String(row.user_id || "");
+      const key = String(row.short_key || "").trim() || uid.slice(0, 8);
+      const name = String(row.display_name || "").trim();
+      const primary = name || "Без имени";
+      const thumb = row.face_url
+        ? `<img src="${esc(row.face_url)}?v=${encodeURIComponent(row.updated_at || 0)}" alt=""${zoom(`${primary} · ${key}`, uid || key, "avatar")} />`
+        : `<span class="avatar"></span>`;
+      return `<tr>
+        <td><div class="person">${thumb}<div><strong>${esc(primary)}</strong><div class="mono muted">${esc(key)}</div></div></div></td>
+        <td>${esc(String(row.etalon_count ?? 0))}</td>
+        <td style="text-align:right"><button type="button" class="secondary" data-lookup="${esc(uid || key)}">Open</button></td>
+      </tr>`;
+    }).join("")
+  }</tbody></table>`;
+  body.querySelectorAll("[data-lookup]").forEach((el) => el.addEventListener("click", () => {
+    openIdentity(el.getAttribute("data-lookup") || "");
+  }));
+}
+
+async function boot() {
+  renderNav();
+  await refresh();
+}
+
+function setCreateVenueOpen(open) {
+  const row = document.getElementById("create-venue-row");
+  const btn = row?.querySelector("[data-toggle-create]");
+  const cta = row?.querySelector(".create-cta");
+  if (!row || !btn) return;
+  row.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (cta) cta.textContent = open ? "Collapse" : "+ Expand";
+  if (open) {
+    const first = document.querySelector("#tenant-create-form input[name='venue_id']");
+    first?.focus();
+  }
+}
+
+document.getElementById("tenant-create-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const body = tenantPayloadFromForm(new FormData(e.target), { requirePassword: true });
+    flash(`Saving ${body.venue_id} → Firestore + Sheet…`);
+    const out = await api("/v1/admin/tenants", { method: "POST", body: JSON.stringify(body) });
+    flash(`Saved ${out.venue?.venue_id || body.venue_id} · sheet ${out.sheet_created ? "created" : "updated"}`);
+    e.target.reset();
+    setCreateVenueOpen(false);
+    openVenueId = body.venue_id;
+    await loadAdmin({ fresh: true });
+  } catch (err) { flash(err.message || String(err), true); }
+});
+document.getElementById("btn-create-cancel")?.addEventListener("click", () => {
+  const form = document.getElementById("tenant-create-form");
+  form?.reset();
+  setCreateVenueOpen(false);
+});
+document.getElementById("identity-lookup-form")?.addEventListener("submit", async (e) => { e.preventDefault(); try { await runIdentityLookup(); } catch (err) { flash(err.message||String(err), true); } });
+(() => {
+  const q = document.getElementById("identity-q");
+  if (!q) return;
+  q.addEventListener("focus", () => window.setTimeout(() => q.removeAttribute("readonly"), 0));
+  q.addEventListener("blur", () => q.setAttribute("readonly", "readonly"));
+})();
+document.getElementById("btn-sort-high")?.addEventListener("click", async () => {
+  try { await setPairSort("score_desc"); } catch (err) { flash(err.message||String(err), true); }
+});
+document.getElementById("btn-sort-low")?.addEventListener("click", async () => {
+  try { await setPairSort("score_asc"); } catch (err) { flash(err.message||String(err), true); }
+});
+document.getElementById("btn-prev")?.addEventListener("click", async () => { pairOffset = Math.max(0, pairOffset - BATCH); await loadVenuePage(); });
+document.getElementById("btn-next")?.addEventListener("click", async () => { if (pairOffset + BATCH < pairTotal) pairOffset += BATCH; await loadVenuePage(); });
+updatePairSortButtons();
+
+document.body.addEventListener("click", async (e) => {
+  const toggleCreate = e.target.closest("[data-toggle-create]");
+  if (toggleCreate) {
+    const row = document.getElementById("create-venue-row");
+    setCreateVenueOpen(!row?.classList.contains("open"));
+    return;
+  }
+  const link = e.target.closest("a[data-route]");
+  if (link) {
+    // Plain click: switch in place. Ctrl/Cmd/middle click still opens a new tab.
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    go(parseRouteFrom(link.getAttribute("href")));
+    return;
+  }
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const vid = toggle.getAttribute("data-toggle");
+    openVenueId = openVenueId === vid ? "" : vid;
+    localStorage.setItem("hostai_admin_open", openVenueId);
+    // Collapsing a row drops what was typed in it and not saved.
+    document.querySelectorAll(".tenant-row[data-vid]").forEach((row) => {
+      if (row.dataset.vid !== openVenueId) delete row.dataset.dirty;
+    });
+    renderAccordion();
+    return;
+  }
+  const launch = e.target.closest("[data-launch]");
+  const delCam = e.target.closest("[data-del-cam]");
+  const usePending = e.target.closest("[data-use-pending]");
+  const dismiss = e.target.closest("[data-dismiss]");
+  const merge = e.target.closest("[data-merge]");
+  const diff = e.target.closest("[data-diff]");
+  const delA = e.target.closest("[data-del-a]");
+  const delB = e.target.closest("[data-del-b]");
+  try {
+    if (launch) {
+      await api(`/v1/venues/${encodeURIComponent(launch.dataset.launch)}/launch`, { method:"POST", body:"{}" });
+      flash("Webhook relaunched.");
+    }
+    if (delCam) {
+      if (!confirm(`Remove camera ${delCam.dataset.delCam} from ${delCam.dataset.vid}? Its frames will stop reaching this venue.`)) return;
+      await api(`/v1/cameras/${encodeURIComponent(delCam.dataset.delCam)}`, { method:"DELETE" });
+      flash("Camera removed."); await loadAdmin();
+    }
+    if (usePending) {
+      if (!openVenueId) { flash("Expand a venue first.", true); return; }
+      const input = document.querySelector(`.tenant-row[data-vid="${CSS.escape(openVenueId)}"] .cam-form input[name="device_id"]`);
+      if (input) {
+        input.value = usePending.dataset.usePending; input.focus();
+        input.closest(".tenant-row").dataset.dirty = "1";
+        flash(`Device copied into ${openVenueId}`);
+      }
+    }
+    if (dismiss) {
+      await api(`/v1/pending-devices/${encodeURIComponent(dismiss.dataset.dismiss)}`, { method:"DELETE" });
+      flash("Dismissed."); await loadAdmin();
+    }
+    const venueId = currentVenue();
+    if (merge) {
+      await api(`/v1/admin/venues/${encodeURIComponent(venueId)}/review-pairs/${encodeURIComponent(merge.dataset.merge)}/resolve`, { method:"POST", body: JSON.stringify({ same:true, actor: actorName() }) });
+      flash("Merged."); await loadVenuePage();
+    }
+    if (diff) {
+      await api(`/v1/admin/venues/${encodeURIComponent(venueId)}/review-pairs/${encodeURIComponent(diff.dataset.diff)}/resolve`, { method:"POST", body: JSON.stringify({ same:false, actor: actorName() }) });
+      flash("Marked different."); await loadVenuePage();
+    }
+    if (delA || delB) {
+      const btn = delA || delB;
+      if (!confirm("Are you sure? (it will delete permanently)")) return;
+      await api(`/v1/venues/${encodeURIComponent(venueId)}/faces/${encodeURIComponent(btn.dataset.uid)}`, { method:"POST", body:"{}" });
+      flash("Deleted."); await loadVenuePage();
+    }
+  } catch (err) { flash(err.message || String(err), true); }
+});
+
+document.body.addEventListener("submit", async (e) => {
+  const cam = e.target.closest(".cam-form");
+  const edit = e.target.closest(".tenant-edit-form");
+  const facts = e.target.closest(".capture-form");
+  if (!cam && !edit && !facts) return;
+  e.preventDefault();
+  try {
+    if (facts) {
+      const vid = facts.getAttribute("data-vid");
+      const fd = new FormData(facts);
+      await api("/v1/cameras", { method:"POST", body: JSON.stringify({
+        device_id: facts.getAttribute("data-device"),
+        venue_id: vid,
+        label: facts.getAttribute("data-label") || "",
+        active: facts.getAttribute("data-active") !== "0",
+        capture: {
+          view: String(fd.get("view") || ""),
+          resolution: String(fd.get("resolution") || ""),
+          shutter: String(fd.get("shutter") || ""),
+          picture: String(fd.get("picture") || ""),
+          light: String(fd.get("light") || ""),
+          note: String(fd.get("note") || ""),
+        },
+      }) });
+      flash("Camera facts saved.");
+      openVenueId = vid;
+      const row = facts.closest(".tenant-row");
+      if (row) delete row.dataset.dirty;
+      await loadAdmin();
+    }
+    if (cam) {
+      const vid = cam.getAttribute("data-vid");
+      const fd = new FormData(cam);
+      await api("/v1/cameras", { method:"POST", body: JSON.stringify({ device_id: fd.get("device_id"), venue_id: vid, label: fd.get("label") || "Entrance" }) });
+      // Mirror primary device into Sheet ledger only when owner email already exists.
+      try {
+        const sheet = sheetByVenue[vid] || {};
+        if (sheet.email) {
+          await api("/v1/admin/tenants", {
+            method: "POST",
+            body: JSON.stringify({
+              venue_id: vid,
+              venue_name: sheet.venue_name || vid,
+              email: sheet.email,
+              device_id: String(fd.get("device_id") || ""),
+              product_line: productLine(vid, venueObj(vid)),
+              active: String(sheet.active || "true").toLowerCase() !== "false",
+            }),
+          });
+        }
+      } catch (_) { /* camera attach still succeeded */ }
+      flash("Camera attached."); openVenueId = vid;
+      delete cam.closest(".tenant-row").dataset.dirty;
+      await loadAdmin({ fresh: true });
+    }
+    if (edit) {
+      const body = tenantPayloadFromForm(new FormData(edit));
+      flash(`Saving ${body.venue_id} → Sheet…`);
+      const out = await api("/v1/admin/tenants", { method: "POST", body: JSON.stringify(body) });
+      flash(`Updated ${out.venue?.venue_id || body.venue_id} · Sheet synced`);
+      openVenueId = body.venue_id;
+      delete edit.closest(".tenant-row").dataset.dirty;
+      await loadAdmin({ fresh: true });
+    }
+  } catch (err) { flash(err.message || String(err), true); }
+});
+
+// Typing in a venue row marks it, so the automatic update does not replace it under the cursor.
+document.body.addEventListener("input", (e) => {
+  const row = e.target.closest(".tenant-row[data-vid]");
+  if (row) row.dataset.dirty = "1";
+});
+// Photo popup: a click (or Enter/Space) on any photo opens it; Esc, Close or a click outside closes it.
+document.addEventListener("click", (e) => {
+  const img = e.target.closest?.("img.zoomable");
+  if (img) { openPhoto(img); return; }
+  if (e.target === photoPop || e.target.id === "photo-pop-close") photoPop.close();
+  if (e.target.id === "photo-pop-open") {
+    photoPop.close();
+    openIdentity(e.target.dataset.uid || "");
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("img.zoomable")) {
+    e.preventDefault();
+    openPhoto(e.target);
+  }
+});
+// Venue switcher in the top bar.
+document.body.addEventListener("change", (e) => {
+  const row = e.target.closest(".tenant-row[data-vid]");
+  if (row && e.target.matches("select, input, textarea")) row.dataset.dirty = "1";
+  if (e.target.id === "venue-switch" && e.target.value) go({ view: "venue", venueId: e.target.value });
+});
+window.addEventListener("popstate", showRoute);
+
+boot().catch((err) => flash(err.message || String(err), true));
+// Both pages keep themselves current: every 20 s while the tab is in view, and at once when it comes back into view.
+setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh().catch(() => {}); });
+</script>
+</body>
+</html>

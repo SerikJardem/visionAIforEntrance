@@ -1,0 +1,11 @@
+.git
+__pycache__
+*.pyc
+*.md
+.venv
+venv
+.local
+data
+*.db
+.env
+.gcloudignore

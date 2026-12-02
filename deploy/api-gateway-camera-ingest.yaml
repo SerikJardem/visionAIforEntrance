@@ -1,0 +1,163 @@
+swagger: "2.0"
+info:
+  title: hostai-camera-ingest
+  description: >
+    Public camera address that older cameras and forwarders are set up with.
+    Proxies straight to sj-test-vision, the same service hostai-face-ingest
+    reaches. The previous backend was HostAI Admin (http://35.244.54.180.sslip.io),
+    which forwarded each frame to sj-test-vision.
+  version: "1.0.0"
+schemes:
+  - https
+produces:
+  - application/json
+consumes:
+  - application/json
+  - application/xml
+  - text/xml
+  - text/plain
+  - multipart/form-data
+  - application/octet-stream
+x-google-backend:
+  # Replaced at deploy time with the live sj-test-vision URL.
+  address: https://sj-test-vision-rcngn7e2aa-el.a.run.app
+  path_translation: APPEND_PATH_TO_ADDRESS
+  deadline: 60.0
+parameters:
+  Did:
+    name: did
+    in: query
+    type: string
+    required: false
+  Cid:
+    name: cid
+    in: query
+    type: string
+    required: false
+  MsgType:
+    name: msgType
+    in: query
+    type: string
+    required: false
+  EventId:
+    name: id
+    in: query
+    type: string
+    required: false
+  UtcTime:
+    name: utcTime
+    in: query
+    type: string
+    required: false
+  LocalTime:
+    name: time
+    in: query
+    type: string
+    required: false
+  LabelType:
+    name: labelType
+    in: query
+    type: string
+    required: false
+  Token:
+    name: token
+    in: query
+    type: string
+    required: false
+  PicUrl:
+    name: picUrl
+    in: query
+    type: string
+    required: false
+  ThumbUrl:
+    name: thumbUrl
+    in: query
+    type: string
+    required: false
+paths:
+  /api/v1/camera-ingest:
+    get:
+      operationId: cameraIngestGet
+      summary: Probe or accept camera query parameters
+      parameters:
+        - $ref: "#/parameters/Did"
+        - $ref: "#/parameters/Cid"
+        - $ref: "#/parameters/MsgType"
+        - $ref: "#/parameters/EventId"
+        - $ref: "#/parameters/UtcTime"
+        - $ref: "#/parameters/LocalTime"
+        - $ref: "#/parameters/LabelType"
+        - $ref: "#/parameters/Token"
+        - $ref: "#/parameters/PicUrl"
+        - $ref: "#/parameters/ThumbUrl"
+      responses:
+        "200":
+          description: Empty probe
+        "202":
+          description: Accepted for recognition
+    post:
+      operationId: cameraIngestPost
+      summary: Accept a camera event for sj-test-vision
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Empty body
+    put:
+      operationId: cameraIngestPut
+      summary: Accept a camera event (PUT)
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Empty body
+  /api/v1/camera-ingest/{source_hint}:
+    get:
+      operationId: cameraIngestHintGet
+      summary: Probe or accept query params with a source hint
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+        - $ref: "#/parameters/Did"
+        - $ref: "#/parameters/Cid"
+        - $ref: "#/parameters/MsgType"
+        - $ref: "#/parameters/EventId"
+        - $ref: "#/parameters/UtcTime"
+        - $ref: "#/parameters/LocalTime"
+        - $ref: "#/parameters/LabelType"
+        - $ref: "#/parameters/Token"
+        - $ref: "#/parameters/PicUrl"
+        - $ref: "#/parameters/ThumbUrl"
+      responses:
+        "200":
+          description: Empty probe
+        "202":
+          description: Accepted
+    post:
+      operationId: cameraIngestHintPost
+      summary: Accept event with source hint for sj-test-vision
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Empty body
+    put:
+      operationId: cameraIngestHintPut
+      summary: Accept event with source hint (PUT)
+      parameters:
+        - name: source_hint
+          in: path
+          required: true
+          type: string
+      responses:
+        "202":
+          description: Accepted
+        "400":
+          description: Empty body

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sj-test-vision</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f1ea;
+      --card: #fff;
+      --ink: #1c1915;
+      --muted: #6d675e;
+      --line: #e4dfd4;
+      --accent: #1f6b4a;
+      --danger: #9b2c2c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    main {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+    .lede {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .drop {
+      border: 1.5px dashed #b7b0a4;
+      border-radius: 16px;
+      background: #fff;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      cursor: pointer;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .drop.over { border-color: var(--accent); background: #f3faf6; color: var(--accent); }
+    .drop input { display: none; }
+    .card {
+      margin-top: 18px;
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      background: #111;
+    }
+    .card-body { padding: 14px 16px 8px; }
+    .who {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .when {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+    .note {
+      margin: 10px 0 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .status {
+      margin: 8px 0 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .status.warn { color: var(--danger); }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+    }
+    .actions button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 14px 8px;
+      font: 600 15px/1 "Avenir Next", "Segoe UI", sans-serif;
+      color: #2a62c5;
+      cursor: pointer;
+    }
+    .actions button + button { border-left: 1px solid var(--line); }
+    .editor {
+      display: none;
+      padding: 0 16px 16px;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+    }
+    .editor.open { display: block; }
+    .editor label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .editor input, .editor textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: 15px/1.4 "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    .editor textarea { min-height: 72px; resize: vertical; }
+    .editor .row { display: flex; gap: 8px; margin-top: 8px; }
+    .editor .row button {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font: 600 14px/1 "Avenir Next", "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+    .save { background: var(--accent); color: #fff; }
+    .cancel { background: transparent; color: var(--muted); }
+    .hidden { display: none; }
+    .err {
+      margin-top: 12px;
+      color: var(--danger);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>sj-test-vision</h1>
+    <p class="lede">Parallel test. Drop a camera photo here. This service searches the face, posts the card to the test Telegram chat, and the next similar photo returns the saved name and comment.</p>
+    <label class="drop" id="drop">
+      <input id="file" type="file" accept="image/*" />
+      <span id="drop-label">Drop a photo here, or click to choose one</span>
+    </label>
+    <p class="err hidden" id="err"></p>
+    <article class="card hidden" id="card">
+      <img id="photo" alt="Uploaded frame" />
+      <div class="card-body">
+        <h2 class="who" id="who">Кто на кадре?</h2>
+        <p class="when" id="when"></p>
+        <p class="note hidden" id="note"></p>
+        <p class="status" id="status"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="name-btn">+ Имя</button>
+        <button type="button" id="comment-btn">Коммент</button>
+      </div>
+      <form class="editor" id="editor">
+        <label id="editor-label" for="editor-input">Имя</label>
+        <input id="editor-input" maxlength="80" />
+        <textarea id="editor-text" maxlength="500" class="hidden"></textarea>
+        <div class="row">
+          <button class="save" type="submit">Сохранить</button>
+          <button class="cancel" type="button" id="editor-cancel">Отмена</button>
+        </div>
+      </form>
+    </article>
+  </main>
+  <script>
+    const VENUE = "venue_demo";
+    const drop = document.getElementById("drop");
+    const fileInput = document.getElementById("file");
+    const dropLabel = document.getElementById("drop-label");
+    const err = document.getElementById("err");
+    const card = document.getElementById("card");
+    const photo = document.getElementById("photo");
+    const who = document.getElementById("who");
+    const when = document.getElementById("when");
+    const note = document.getElementById("note");
+    const status = document.getElementById("status");
+    const editor = document.getElementById("editor");
+    const editorLabel = document.getElementById("editor-label");
+    const editorInput = document.getElementById("editor-input");
+    const editorText = document.getElementById("editor-text");
+    let person = null;
+    let editing = null;
+
+    function showError(message) {
+      err.textContent = message;
+      err.classList.remove("hidden");
+    }
+    function clearError() {
+      err.textContent = "";
+      err.classList.add("hidden");
+    }
+    function formatWhen(date) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return pad(date.getDate()) + "." + pad(date.getMonth() + 1) + "." + date.getFullYear()
+        + "   " + pad(date.getHours()) + ":" + pad(date.getMinutes());
+    }
+    function render() {
+      if (!person) return;
+      const named = (person.display_name || "").trim();
+      who.textContent = named || "Кто на кадре?";
+      if ((person.comment || "").trim()) {
+        note.textContent = person.comment;
+        note.classList.remove("hidden");
+      } else {
+        note.textContent = "";
+        note.classList.add("hidden");
+      }
+      if (person.action === "match") {
+        const score = person.similarity == null ? "" : " · " + Number(person.similarity).toFixed(2);
+        status.textContent = named
+          ? "Recognized" + score
+          : "Same person as a previous photo. Add a name." + score;
+        status.classList.remove("warn");
+      } else if (person.action === "create") {
+        status.textContent = "New face. Vector saved. Add a name and a comment.";
+        status.classList.remove("warn");
+      }
+    }
+    function closeEditor() {
+      editing = null;
+      editor.classList.remove("open");
+    }
+    function openEditor(kind) {
+      editing = kind;
+      editor.classList.add("open");
+      if (kind === "name") {
+        editorLabel.textContent = "Имя";
+        editorInput.classList.remove("hidden");
+        editorText.classList.add("hidden");
+        editorInput.value = person.display_name || "";
+        editorInput.focus();
+      } else {
+        editorLabel.textContent = "Комментарий";
+        editorInput.classList.add("hidden");
+        editorText.classList.remove("hidden");
+        editorText.value = person.comment || "";
+        editorText.focus();
+      }
+    }
+    async function saveProfile(event) {
+      event.preventDefault();
+      if (!person || !person.user_id) return;
+      const display_name = editing === "name" ? editorInput.value : person.display_name;
+      const comment = editing === "comment" ? editorText.value : person.comment;
+      const res = await fetch("/v1/users/" + encodeURIComponent(person.user_id) + "/profile?venue_id=" + encodeURIComponent(VENUE), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ display_name, comment }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.detail || "Could not save the name or comment.");
+        return;
+      }
+      person.display_name = data.user.display_name || "";
+      person.comment = data.user.comment || "";
+      closeEditor();
+      render();
+    }
+    async function identify(file) {
+      clearError();
+      closeEditor();
+      dropLabel.textContent = "Looking at the photo…";
+      photo.src = URL.createObjectURL(file);
+      card.classList.remove("hidden");
+      when.textContent = formatWhen(new Date());
+      who.textContent = "Кто на кадре?";
+      note.classList.add("hidden");
+      status.textContent = "";
+      const body = new FormData();
+      body.append("venue_id", VENUE);
+      body.append("crop_type", "face");
+      body.append("camera_id", "lab");
+      body.append("notify", "true");
+      body.append("require_face", "true");
+      body.append("default_role", "guest");
+      body.append("image", file, file.name || "frame.jpg");
+      let res;
+      try {
+        res = await fetch("/v1/ingest/multipart", { method: "POST", body });
+      } catch (exc) {
+        dropLabel.textContent = "Drop a photo here, or click to choose one";
+        showError("The recognition service did not respond.");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      dropLabel.textContent = "Drop another photo to test recognition";
+      if (!res.ok) {
+        showError(typeof data.detail === "string" ? data.detail : "Upload failed.");
+        return;
+      }
+      if (data.error === "no_face") {
+        person = null;
+        status.textContent = "No face found in this photo. Nothing was saved.";
+        status.classList.add("warn");
+        return;
+      }
+      if (!data.ok) {
+        showError(data.error || "Recognition failed.");
+        return;
+      }
+      person = data;
+      render();
+    }
+    drop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      drop.classList.add("over");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drop.classList.remove("over");
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) identify(file);
+    });
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) identify(file);
+      fileInput.value = "";
+    });
+    document.getElementById("name-btn").addEventListener("click", () => person && openEditor("name"));
+    document.getElementById("comment-btn").addEventListener("click", () => person && openEditor("comment"));
+    document.getElementById("editor-cancel").addEventListener("click", closeEditor);
+    editor.addEventListener("submit", saveProfile);
+  </script>
+</body>
+</html>

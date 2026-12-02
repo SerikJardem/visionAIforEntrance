@@ -1,0 +1,5 @@
+pytest
+# starlette.testclient (used by tests/test_admin_auth.py) needs an HTTP client.
+httpx
+# product-docs/publish.py turns the documentation chapters into HTML.
+markdown

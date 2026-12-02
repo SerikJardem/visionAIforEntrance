@@ -1,0 +1,13 @@
+.local/
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.git/
+.DS_Store
+*.md
+mocks/
+prompts/
+.cursor/
+agent-transcripts/

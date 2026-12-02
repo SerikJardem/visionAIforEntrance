@@ -1,0 +1,24 @@
+services:
+  sj-test-vision:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # With sqlite there is no Firestore, so faces are kept in memory and are
+      # gone after a restart. Production uses USER_STORE=firestore.
+      USER_STORE: sqlite
+      USER_DB_PATH: /data/users.db
+      AUTO_CREATE_VENUE: "true"
+      USE_INSIGHTFACE: "false"
+      MAX_ASSOCIATIONS_PER_USER: "12"
+      MIN_POSE_DELTA_DEG: "25"
+      FACE_MATCH_THRESHOLD: "0.55"
+      FACE_AVATAR_MIN_SIM: "0.60"
+      NOTIFY_EMPLOYEES: "false"
+      # TELEGRAM_BOT_TOKEN: ""
+      # TELEGRAM_CHAT_ID: ""
+    volumes:
+      - user_data:/data
+
+volumes:
+  user_data:

@@ -1,0 +1,169 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: sj-test-vision
+  labels:
+    cloud.googleapis.com/location: asia-south1
+  annotations:
+    run.googleapis.com/launch-stage: BETA
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        # InsightFace is CPU-bound; prefer more instances over stacking concurrency.
+        autoscaling.knative.dev/maxScale: "8"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      # buffalo_l + enhance: keep per-instance concurrency low to avoid queueing.
+      containerConcurrency: 2
+      timeoutSeconds: 300
+      containers:
+        - name: api
+          image: asia-south1-docker.pkg.dev/hostai-505414/sj-test-vision/sj-test-vision:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          env:
+            # Faces are stored and searched in this Firestore database, so every
+            # instance sees the same gallery and has nothing to load at start.
+            - name: USER_STORE
+              value: firestore
+            - name: FIRESTORE_DATABASE
+              value: sj-test-vision
+            - name: USER_DB_PATH
+              value: /tmp/sj-test-vision-users.db
+            - name: USE_INSIGHTFACE
+              value: "true"
+            - name: INSIGHTFACE_MODEL
+              value: buffalo_l
+            - name: FACE_ENHANCE
+              value: "true"
+            - name: AUTO_CREATE_VENUE
+              value: "true"
+            - name: MAX_ASSOCIATIONS_PER_USER
+              value: "12"
+            - name: MIN_POSE_DELTA_DEG
+              value: "25"
+            - name: FACE_MATCH_THRESHOLD
+              value: "0.45"
+            - name: FACE_AVATAR_MIN_SIM
+              value: "0.55"
+            - name: FACE_QUALITY_GATE_CREATE
+              value: "true"
+            - name: FACE_QUALITY_GATE_MATCH_ASSOCIATE
+              value: "true"
+            - name: FACE_QUALITY_MAX_YAW_DEG
+              value: "60"
+            - name: FACE_QUALITY_MAX_PITCH_DEG
+              value: "45"
+            - name: FACE_QUALITY_MAX_ROLL_DEG
+              value: "35"
+            - name: FACE_QUALITY_MIN_DET_SCORE
+              value: "0.60"
+            - name: FACE_QUALITY_MIN_SHARPNESS
+              value: "45"
+            - name: FACE_QUALITY_MIN_FACE_PX
+              value: "20"
+            - name: FACE_QUALITY_MIN_EYE_DIST_RATIO
+              value: "0.22"
+            - name: FACE_QUALITY_MIN_MOUTH_DIST_RATIO
+              value: "0.12"
+            - name: FACE_QUALITY_MAX_NOSE_LATERAL_RATIO
+              value: "0.35"
+            - name: FACE_QUALITY_MIN_LANDMARK_SPAN_RATIO
+              value: "0.28"
+            - name: FACE_QUALITY_REQUIRE_LANDMARKS
+              value: "true"
+            - name: NOTIFY_EMPLOYEES
+              value: "true"
+            - name: GOOGLE_CLOUD_PROJECT
+              value: hostai-505414
+            - name: DEFAULT_VENUE_ID
+              value: venue_demo
+            - name: VISITOR_TZ
+              value: Asia/Almaty
+            - name: PUBLIC_BASE_URL
+              value: https://sj-test-vision-rcngn7e2aa-el.a.run.app
+            # HoReCa Vision cutover → HostAI guest-arrival Telegram (secret via deploy).
+            - name: HOSTAI_ARRIVAL_BRIDGE
+              value: "true"
+            - name: HOSTAI_ARRIVAL_WEBHOOK_URL
+              value: http://35.244.54.180/guest-arrivals
+            - name: HOSTAI_GUEST_CAPTURE_BUCKET
+              value: hostai-505414-guest-captures-europe-west4
+            # Not captures/ — that prefix Eventarc→guest-recognition would double-Telegram.
+            - name: HOSTAI_GUEST_CAPTURE_PREFIX
+              value: sjtv-bridge
+            - name: HOSTAI_ARRIVAL_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: latest
+                  name: hostai-arrival-webhook-secret
+            # Admin console sign-in (app/admin_auth.py). Without both, /admin answers 503.
+            # Accounts: scripts/admin_user.py.
+            - name: ADMIN_USERS_JSON
+              valueFrom:
+                secretKeyRef:
+                  key: latest
+                  name: hostai-product-admin-users
+            - name: ADMIN_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: latest
+                  name: hostai-product-admin-session-secret
+            # Visitor data (export, face photos) is served only to the owner
+            # dashboard, which sends this key. Same secret on hostai-visitor-admin.
+            - name: DASHBOARD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: latest
+                  name: hostai-dashboard-api-key
+            - name: FACE_MERGE_AUTO_THRESHOLD
+              value: "0.70"
+            - name: FACE_MERGE_REVIEW_MIN
+              value: "0.39"
+            - name: FACE_CREATE_REVIEW_MIN
+              value: "0.39"
+            # Mute burst Telegram (match/create twins + multi-frame walks).
+            - name: VISITOR_CARD_COOLDOWN_SEC
+              value: "120"
+            - name: CAMERA_ALERT_COOLDOWN_SEC
+              value: "90"
+            - name: QUALITY_REJECT_ALERT_COOLDOWN_SEC
+              value: "180"
+            # INTERNAL_JOB_SECRET set at deploy time (Secret Manager → env) for /internal/scan-duplicates
+            - name: REVIEW_QUEUE_ORDER
+              value: "fifo"
+            - name: OWNERS_SHEET_ID
+              value: 1RYXdVHz4glg8ks5ExFD0mtxDRyFvbyYWHJlUhsq4WDk
+            - name: OWNERS_SHEET_RANGE
+              value: owners!A:Z
+            # GOOGLE_SERVICE_ACCOUNT_JSON mounted at deploy from secret hostai-admin-google-sa-json
+            - name: IMOU_APP_ID
+              value: lca3eccabd061a4db2
+            - name: IMOU_APP_SECRET
+              value: a0e32d54c9ce4d9cb01e0a0897163c
+            - name: IMOU_BASE_URL
+              value: https://openapi-fk.easy4ip.com/openapi
+            - name: IMOU_ADMIN_ACCOUNT
+              value: c1d1103a11264f87
+          # /startup answers 200 only once the face model is loaded, so a new
+          # instance gets no camera frames while it is still warming up.
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 90
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 30
